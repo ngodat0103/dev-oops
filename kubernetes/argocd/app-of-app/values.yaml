@@ -11,7 +11,7 @@ velero:
 kubePrometheusStack:
   enabled: true
 mongo:
-  enabled: false
+  enabled: true
 kafkaOperator:
   enabled: false
 customManifest:
