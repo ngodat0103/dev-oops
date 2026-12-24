@@ -11,7 +11,7 @@ velero:
 kubePrometheusStack:
   enabled: true
 mongo:
-  enabled: true
+  enabled: false
 kafkaOperator:
   enabled: false
 customManifest:
@@ -45,7 +45,7 @@ agentDvr:
 nextcloud:
   enabled: true
 argus:
-  enabled: true
+  enabled: false
 crowdsec:
   enabled: true
 chaosMesh:
