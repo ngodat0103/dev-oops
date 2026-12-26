@@ -13,7 +13,7 @@ spec:
   source:
     repoURL: https://SonarSource.github.io/helm-chart-sonarqube
     chart: sonarqube
-    targetRevision: 2026.2.1
+    targetRevision: 2026.6.1001
     helm:
       # https://artifacthub.io/packages/helm/sonarqube/sonarqube/2026.2.1?modal=values
       values: |
