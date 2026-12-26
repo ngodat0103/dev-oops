@@ -25,7 +25,7 @@ spec:
           claimName: nextcloud-mnt-pvc
       containers:
       - name: nextcloud
-        image: linuxserver/nextcloud:35.0.2-ls461
+        image: linuxserver/nextcloud:35.0.4-ls9
         resources:
           requests:
             cpu: 1000m
