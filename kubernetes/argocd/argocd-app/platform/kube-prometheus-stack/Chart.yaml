@@ -2,10 +2,10 @@ apiVersion: v2
 name: kube-prometheus-stack
 description: A kube-prometheus-stack wrapper with my custom resources
 type: application
-version: 93.1.0
-appVersion: 93.1.0
+version: 96.10.0
+appVersion: 96.10.0
 
 dependencies:
 - repository: https://prometheus-community.github.io/helm-charts
   name: kube-prometheus-stack
-  version: 93.1.0
+  version: 96.10.0
