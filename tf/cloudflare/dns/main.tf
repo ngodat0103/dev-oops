@@ -141,6 +141,12 @@ module "personal_firewall" {
       description = "Block external access to /admin Vaultwarden"
       enabled     = true
       expression  = "(http.request.full_uri eq \"https://bitwarden.datrollout.dev/admin\")"
+    },
+    {
+      action      = "block"
+      description = "Block external access to Grafana /metrics"
+      enabled     = true
+      expression  = "(http.host eq \"grafana.datrollout.dev\" and starts_with(http.request.uri.path, \"/metrics\"))"
     }
   ]
 }
