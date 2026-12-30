@@ -41,7 +41,7 @@
 - **Barman Cloud plugin** (`barman-cloud.cloudnative-pg.io`) handles WAL archiving and base backups to object storage.
 - **Cloudflare R2** stores all base backups and WAL segments. No egress fees.
 - **ArgoCD** manages GitOps deployment of the Cluster manifest (sync-wave `"1"`).
-- **Kubernetes cluster** (Proxmox, on-prem) — 3 master nodes + 3 worker nodes, tagged `production`. Worker spec: 10 vCPU / 10 GB RAM / 250 GB boot disk.
+- **Kubernetes cluster** (Proxmox, on-prem) — 3 master nodes + 3 worker nodes, tagged `production`. Worker spec: 8 vCPU / 8 GB RAM / 250 GB boot disk.
 
 ---
 
@@ -51,7 +51,7 @@
 |--------|--------|
 | **RPO** (Recovery Point Objective) | < 5 minutes (WAL archiving interval) |
 | **RTO** (Recovery Time Objective) | < 30 minutes for full cluster restore |
-| **Backup Retention** | 7 days (configurable via `retentionPolicy`) |
+| **Backup Retention** | 1 day (`retentionPolicy: 1d`), so point-in-time recovery only reaches back about a day |
 | **Backup Type** | Continuous physical backup + WAL PITR |
 
 ---
@@ -114,9 +114,9 @@ Base backups are triggered via the `ScheduledBackup` resource:
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: postgresql-daily
+  name: daily-backup
 spec:
-  schedule: "0 2 * * *"   # daily at 2AM UTC
+  schedule: "0 0 0 * * *"   # daily at 00:00 UTC (six fields, seconds first)
   backupOwnerReference: self
   cluster:
     name: postgresql
@@ -341,7 +341,9 @@ kubectl get cluster -n <namespace> postgresql \
 
 ## 10. Automated Backup Verification (CI)
 
-**Workflow file:** `.github/workflows/postgresql-backup-test.yml`  
+> ⚠️ **Currently disabled.** The workflow is parked in `backlog/`. Move it to `.github/workflows/` to enable it.
+
+**Workflow file:** `backlog/postgresql-backup-test.yml`  
 **Runs on:** GitHub-hosted `ubuntu-latest` (the `hephaestus` self-hosted runner was decommissioned April 27, 2026)
 
 An automated end-to-end backup verification runs on a schedule to prove that the R2 backup is actually restorable without human intervention.

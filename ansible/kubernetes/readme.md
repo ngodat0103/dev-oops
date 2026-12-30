@@ -1,4 +1,8 @@
-# 🚀 Kubernetes Cluster Deployment with Kubespray [(v.28.0)](https://github.com/kubernetes-sigs/kubespray/tree/v2.28.1)
+# 🚀 Kubernetes Cluster Deployment with Kubespray
+
+The `kubespray` submodule pins the Kubespray version, and `kube_version` in `group_vars/all/all.yml` pins Kubernetes.
+
+> ⚠️ This guide builds a new cluster. To upgrade the existing one, use `upgrade-cluster.yml` and go through the checklist in [INCIDENT-0](INCIDENT-0.md) first.
 
 ## 1. Requirements
 - Kubernetes infrastructure has already been provisioned using [Terraform](https://github.com/ngodat0103/home-lab/blob/78b9e58daded8fd905d2746e037d1dfddbe6eb6e/tf/proxmox/main.tf#L149-L194).  
@@ -28,7 +32,7 @@ Run a dry-run to confirm Ansible can reach the hosts and that variables are vali
 
 ```bash
 cd kubespray
-ansible-playbook -i ../inventory.ini cluster.yml --check
+ansible-playbook -i ../production.ini cluster.yml --check
 ```
 
 ![Ansible Dry Run](docs/ansible-during-deploying.png)
@@ -37,7 +41,7 @@ ansible-playbook -i ../inventory.ini cluster.yml --check
 If verification passes, run the full deployment:
 
 ```bash
-ansible-playbook -i ../inventory.ini cluster.yml -v
+ansible-playbook -i ../production.ini cluster.yml -v
 ```
 
 - `-v` provides verbose logs.  
@@ -53,8 +57,8 @@ After deployment, copy the generated `super-admin.conf` kubeconfig from one of y
 ⚠️ **Backup your existing kubeconfig** first if you already have one.
 
 ```bash
-scp -i ~/OneDrive/ssh/k8s/id_rsa \
-  root@192.168.1.130:/etc/kubernetes/super-admin.conf \
+scp -i ~/OneDrive/credentials/ssh/k8s/prod/id_rsa \
+  root@192.168.1.180:/etc/kubernetes/super-admin.conf \
   ~/.kube/config.yaml
 ```
 
@@ -66,10 +70,10 @@ By default, the kubeconfig points to the specific master node you copied it from
 It’s recommended to update it to use the **virtual IP (VIP)** of the control plane for high availability.  
 
 ```bash
-sed -i 's|server: https://[0-9\.]*:6443|server: https://192.168.1.135:6443|' ~/.kube/config.yaml
+sed -i 's|server: https://[0-9\.]*:6443|server: https://192.168.1.185:6443|' ~/.kube/config.yaml
 ```
 
-👉 You can configure the VIP and related settings in `group_vars/all/all.yml`.  
+👉 The VIP is set by `kube_vip_address` in `group_vars/k8s_cluster/addons.yml`.  
 
 ---
 
