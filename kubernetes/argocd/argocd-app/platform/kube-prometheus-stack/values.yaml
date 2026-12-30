@@ -107,7 +107,7 @@ kube-prometheus-stack:
       server:
         root_url: https://grafana.datrollout.dev
       auth:
-        disable_login_form: false
+        disable_login_form: true
       auth.github:
         enabled: true
         scopes: user:email,read:org
@@ -121,7 +121,7 @@ kube-prometheus-stack:
       hosts: [ "grafana.datrollout.dev" ]
       annotations:
         traefik.ingress.kubernetes.io/router.entrypoints: "websecure"
-        traefik.ingress.kubernetes.io/router.middlewares: "traefik-allow-local-ip-only@kubernetescrd"
+        traefik.ingress.kubernetes.io/router.middlewares: "traefik-allow-cloudflare-ip-only@kubernetescrd,traefik-crowdsec@kubernetescrd"
         traefik.ingress.kubernetes.io/router.tls: "true"
         traefik.ingress.kubernetes.io/router.tls.certresolver: "letsencrypt"
     additionalDataSources:

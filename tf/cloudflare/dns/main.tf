@@ -36,6 +36,10 @@ module "ddns_records" {
       type    = "CNAME"
       proxied = true
     }
+    grafana = {
+      type    = "CNAME"
+      proxied = true
+    }
     jellyfin = {
       type    = "CNAME"
       proxied = false
@@ -85,12 +89,6 @@ module "ddns_records" {
       ttl     = 1
     }
     qbittorrent = {
-      type    = "A"
-      proxied = false
-      content = local.traefik_k8s_lan_ip
-      ttl     = 1
-    }
-    grafana = {
       type    = "A"
       proxied = false
       content = local.traefik_k8s_lan_ip

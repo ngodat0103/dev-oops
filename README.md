@@ -125,6 +125,7 @@ DNS is managed via Cloudflare and Terraform (`tf/cloudflare/dns`).
 | Record                          | Type  | Proxied | Target        |
 |---------------------------------|-------|---------|---------------|
 | bitwarden.datrollout.dev        | CNAME | Yes     | DDNS endpoint |
+| grafana.datrollout.dev          | CNAME | Yes     | DDNS endpoint |
 | sonarqube.datrollout.dev        | CNAME | Yes     | DDNS endpoint |
 | argus.datrollout.dev            | CNAME | Yes     | DDNS endpoint |
 | nextcloud.datrollout.dev        | CNAME | No      | DDNS endpoint |
@@ -132,9 +133,8 @@ DNS is managed via Cloudflare and Terraform (`tf/cloudflare/dns`).
 | teleport.datrollout.dev         | CNAME | No      | DDNS endpoint |
 | loki.datrollout.dev             | CNAME | Yes     | DDNS endpoint ¹ |
 | prometheus.datrollout.dev       | CNAME | Yes     | DDNS endpoint ¹ |
-| grafana.datrollout.dev          | CNAME | Yes     | DDNS endpoint ¹ |
 
-> ¹ `loki`, `prometheus`, and `grafana` DNS records are managed manually (not in Terraform). They are routed via Traefik on ubuntu-server to Docker-hosted services.
+> ¹ `loki` and `prometheus` DNS records are managed manually (not in Terraform). They are routed via Traefik on ubuntu-server to Docker-hosted services.
 
 **LAN-only DNS (unproxied A records pointing at private IPs):**
 
@@ -487,7 +487,7 @@ Traffic goes through multiple layers before it reaches anything useful. I'd rath
 
 Internal-only applications in the Kubernetes cluster stay behind Traefik and are restricted with an IP allowlist middleware.
 
-- Internal-only apps: `sonarqube`, `juicefs`, `grafana`, `alertmanager`, `pgadmin4`, `crowdsec-ui`, `chaos-mesh`
+- Internal-only apps: `sonarqube`, `juicefs`, `alertmanager`, `pgadmin4`, `crowdsec-ui`, `chaos-mesh`
 - Harbor follows the same policy when enabled
 - Required ingress annotations for internal apps:
   - `traefik.ingress.kubernetes.io/router.entrypoints: "websecure"`
@@ -495,6 +495,7 @@ Internal-only applications in the Kubernetes cluster stay behind Traefik and are
 - Allowed LAN/VPN CIDRs are managed in:
   - `kubernetes/argocd/argocd-app/platform/traefik/templates/middlewares/allow-local-ip-only.yaml`
 - Public apps must not use the local-only middleware
+- Cloudflare-proxied apps can reject direct-to-origin requests with `traefik-allow-cloudflare-ip-only@kubernetescrd`, placed before `traefik-crowdsec@kubernetescrd` (currently used by `grafana`)
 
 ### Intrusion Detection (CrowdSec)
 
@@ -549,7 +550,7 @@ Everything emits metrics or logs. If it doesn't, it gets added until it does.
 
 The scheduler is configured with `MostAllocated` (bin-packing) scoring to pack pods onto busy nodes and squeeze the homelab's limited RAM.
 
-Grafana is exposed internally at `grafana.datrollout.dev` via Traefik.
+Grafana is public at `grafana.datrollout.dev` through the Cloudflare proxy, with GitHub login only. Traefik rejects requests that do not come from Cloudflare, including direct LAN access.
 
 ### Logs (Loki + Alloy)
 
