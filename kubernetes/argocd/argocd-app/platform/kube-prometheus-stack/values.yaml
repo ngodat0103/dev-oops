@@ -83,6 +83,11 @@ kube-prometheus-stack:
         enabled: true
         label: grafana_dashboard
         searchNamespace: ALL
+        folderAnnotation: grafana_folder
+        annotations:
+          grafana_folder: home-lab
+        provider:
+          foldersFromFilesStructure: true
     admin:
       existingSecret: grafana-admin
       userKey: admin-user
