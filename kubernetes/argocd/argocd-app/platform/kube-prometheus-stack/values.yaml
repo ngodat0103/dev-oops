@@ -1,3 +1,11 @@
+# Real values come from secrets.enc.yaml (edit with: sops edit secrets.enc.yaml)
+secrets:
+  grafana:
+    adminUser: ""
+    adminPassword: ""
+    githubClientId: ""
+    githubClientSecret: ""
+    databasePassword: ""
 kube-prometheus-stack:
   #https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack/88.0.1?modal=values
   kubeEtcd:
@@ -80,7 +88,17 @@ kube-prometheus-stack:
       userKey: admin-user
       passwordKey: admin-password
     envFromSecret: grafana-github-oauth
+    envFromSecrets:
+    - name: grafana-db # key: GF_DATABASE_PASSWORD
     grafana.ini:
+      database:
+        type: postgres
+        host: postgresql-rw.prod-postgresql.svc:5432
+        name: grafana
+        user: grafana
+        ssl_mode: require
+        max_open_conn: 50
+        max_idle_conn: 5
       server:
         root_url: https://grafana.datrollout.dev
       auth:

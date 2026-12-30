@@ -20,6 +20,7 @@ cnpgDatabases:
   juicefs: {}
   argus: {}
   crowsec: {}
+  grafana: {}
   teleport-backend:
     dbName: teleport_backend
     owner: teleport
@@ -52,6 +53,9 @@ cnpgRoles:
   crowsec:
     comment: "Role for crowsec"
     connectionLimit: 40
+  grafana:
+    comment: "Role for Grafana"
+    connectionLimit: 50
   teleport:
     comment: "Role for teleport"
     connectionLimit: 30
