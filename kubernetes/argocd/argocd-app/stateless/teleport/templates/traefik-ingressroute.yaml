@@ -10,7 +10,8 @@ spec:
     - websecure
     - web
   routes:
-    - match: HostSNI(`teleport.datrollout.dev`)
+    # tsh reaches the auth service through the proxy using <hex of cluster name>.teleport.cluster.local
+    - match: HostSNI(`teleport.datrollout.dev`) || HostSNI(`{{ index .Values "teleport-cluster" "clusterName" | printf "%x" }}.teleport.cluster.local`)
       services:
         - name: teleport
           port: 443
