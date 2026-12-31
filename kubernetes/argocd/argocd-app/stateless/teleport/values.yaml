@@ -2,7 +2,19 @@
 
 secrets:
   pg-pass: "" # hostname:port:database:username:password # https://www.postgresql.org/docs/current/libpq-pgpass.html
+  github-client-secret: ""
+github:
+  clientID: "5069c11b598a7a99274e"
 teleport-cluster:
+  operator:
+    enabled: true
+    installCRDs: always
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        memory: "512Mi"
   proxyListenerMode: "multiplex"
   clusterName: teleport.datrollout.dev
   kubeClusterName: homelab

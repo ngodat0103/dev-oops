@@ -1,0 +1,21 @@
+apiVersion: resources.teleport.dev/v3
+kind: TeleportGithubConnector
+metadata:
+  name: github
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  client_id: {{ .Values.github.clientID | quote }}
+  client_secret: "secret://teleport-github/client-secret"
+  display: GitHub
+  redirect_url: https://teleport.datrollout.dev/v1/webapi/github/callback
+  teams_to_roles:
+  {{- range $path, $_ := .Files.Glob "teams/*.yaml" }}
+  {{- $team := $.Files.Get $path | fromYaml }}
+  - organization: {{ required (printf "%s: organization is required" $path) $team.organization | quote }}
+    team: {{ required (printf "%s: team is required" $path) $team.team | quote }}
+    roles: {{- required (printf "%s: roles is required" $path) $team.roles | toYaml | nindent 4 }}
+  {{- else }}
+  {{- fail "teams/ has no team files, nobody could sign in with GitHub" }}
+  {{- end }}

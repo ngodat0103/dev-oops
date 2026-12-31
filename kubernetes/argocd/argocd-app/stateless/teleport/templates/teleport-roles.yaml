@@ -1,0 +1,8 @@
+{{- /* Renders each TeleportRoleV7 in role/, one per file. Other kinds, such as tctl-format roles, are skipped. */ -}}
+{{- range $path, $_ := .Files.Glob "role/*.yaml" }}
+{{- $content := $.Files.Get $path }}
+{{- if eq (($content | fromYaml).kind | default "") "TeleportRoleV7" }}
+---
+{{ $content }}
+{{- end }}
+{{- end }}

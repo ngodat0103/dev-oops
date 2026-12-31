@@ -1,0 +1,12 @@
+apiVersion: resources.teleport.dev/v1
+kind: TeleportRoleV7
+metadata:
+  name: homelab-ssh
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  allow:
+    logins: [datnvm, root, it2003]
+    node_labels:
+      '*': ['*']

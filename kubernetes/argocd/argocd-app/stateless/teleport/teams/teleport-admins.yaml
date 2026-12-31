@@ -1,0 +1,7 @@
+organization: UITProjects
+team: teleport-admins
+roles:
+- access
+- auditor
+- editor
+- homelab-ssh
