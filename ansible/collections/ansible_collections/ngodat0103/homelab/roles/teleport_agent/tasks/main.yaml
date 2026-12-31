@@ -1,0 +1,14 @@
+---
+- name: Check versions and state before changing anything
+  ansible.builtin.import_tasks: preflight.yaml
+
+- name: Install the target version
+  ansible.builtin.import_tasks: package.yaml
+
+- name: Write the config of a server that has not joined
+  ansible.builtin.import_tasks: join.yaml
+  when: teleport_agent_join_token | length > 0 and teleport_agent_ready_before.rc != 0
+
+- name: Restart if needed and verify
+  ansible.builtin.import_tasks: service.yaml
+  when: not ansible_check_mode

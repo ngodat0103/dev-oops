@@ -1,0 +1,29 @@
+---
+argument_specs:
+  main:
+    short_description: Install, join and upgrade Teleport SSH agents
+    options:
+      teleport_agent_proxy:
+        type: str
+        required: true
+        description: Public proxy address, host:port.
+      teleport_agent_version:
+        type: str
+        default: ""
+        description: Exact version to install. Empty means the cluster's version.
+      teleport_agent_allow_downgrade:
+        type: bool
+        default: false
+        description: Allow a version older than the installed one.
+      teleport_agent_join_token:
+        type: str
+        default: ""
+        no_log: true
+        description: Join token, only needed for a server that has not joined.
+      teleport_agent_nodename:
+        type: str
+        description: Name shown in Teleport. Defaults to inventory_hostname.
+      teleport_agent_labels:
+        type: dict
+        default: {}
+        description: SSH labels, set when the server joins.

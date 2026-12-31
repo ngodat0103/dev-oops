@@ -1,0 +1,13 @@
+---
+# Brings every agent to the version the cluster runs, and joins new servers. See ../readme.md.
+- name: Install, join or upgrade Teleport agents
+  hosts: teleport_agents
+  become: true
+  gather_facts: true
+  serial: 1
+  any_errors_fatal: true
+  roles:
+    - role: ngodat0103.homelab.teleport_agent
+      vars:
+        teleport_agent_proxy: teleport.datrollout.dev:443
+        teleport_agent_join_token: "{{ lookup('ansible.builtin.env', 'TELEPORT_JOIN_TOKEN') }}"

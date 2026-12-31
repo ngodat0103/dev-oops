@@ -1,0 +1,11 @@
+---
+- name: Write the agent config
+  ansible.builtin.template:
+    src: teleport.yaml.j2
+    dest: "{{ teleport_agent_config }}"
+    owner: root
+    group: root
+    mode: "0600"
+    backup: true
+  no_log: true
+  register: teleport_agent_config_written

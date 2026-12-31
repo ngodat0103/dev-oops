@@ -1,0 +1,47 @@
+---
+- name: Test the config with the installed version
+  ansible.builtin.command: "teleport configure --test {{ teleport_agent_config }}"
+  changed_when: false
+
+- name: Find the running process
+  ansible.builtin.command: systemctl show teleport -p MainPID --value # noqa: command-instead-of-module
+  register: teleport_agent_pid
+  changed_when: false
+
+# After an upgrade the kernel reports the old binary as "(deleted)". Checking the process
+# instead of the install result also covers a rerun after a failure halfway.
+- name: Check whether it runs the installed binary
+  ansible.builtin.command: "readlink /proc/{{ teleport_agent_pid.stdout }}/exe"
+  register: teleport_agent_exe
+  changed_when: false
+  failed_when: false
+
+- name: Start the agent, or restart it if the binary or config changed
+  ansible.builtin.systemd_service:
+    name: teleport
+    enabled: true
+    daemon_reload: true
+    state: >-
+      {{ 'restarted' if teleport_agent_exe.rc != 0
+         or '(deleted)' in teleport_agent_exe.stdout
+         or teleport_agent_config_written is changed
+         else 'started' }}
+
+- name: Wait until the agent is connected
+  ansible.builtin.command: teleport debug readyz
+  register: teleport_agent_ready
+  changed_when: false
+  until: teleport_agent_ready.rc == 0
+  retries: 12
+  delay: 5
+
+- name: Read the installed binary's version
+  ansible.builtin.command: teleport version
+  register: teleport_agent_binary
+  changed_when: false
+
+- name: Check the version
+  ansible.builtin.assert:
+    that: "('Teleport v' ~ teleport_agent_target ~ ' ') in teleport_agent_binary.stdout"
+    success_msg: "Agent runs {{ teleport_agent_target }}"
+    fail_msg: "Expected {{ teleport_agent_target }}, got: {{ teleport_agent_binary.stdout }}"

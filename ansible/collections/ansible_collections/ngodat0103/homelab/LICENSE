@@ -1,0 +1,56 @@
+IT WORKS ON MY HOMELAB LICENSE (IWOMHL)
+
+Copyright (c) 2026 Ngô Vũ Minh Đạt, and by extension, one (1) Proxmox
+node that has seen things.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this Software and associated Helm charts, values files, and
+three (3) different versions of the same secret, to use, copy, modify,
+merge, publish, distribute, sublicense, restart at 2am, and/or blame on
+DNS, subject to the following conditions:
+
+1. THE UPGRADE CLAUSE
+   The above copyright notice, this permission notice, and a fresh
+   `etcd` snapshot taken RIGHT BEFORE you run the Kubespray upgrade
+   playbook shall be included in all copies. If you skip the snapshot,
+   the Software reserves the right to drift your addon flags into the
+   Void and make you recover PVs by hand using the Retain reclaim
+   policy while questioning your career choices.
+
+2. THE SECRETS CLAUSE
+   You may encrypt, decrypt, and re-encrypt this Software's secrets as
+   many times as your SOPS + helm-secrets setup requires, provided you
+   pin the exact plugin version that worked that one time (v4.7.6, you
+   know who you are) and never, ever touch it again.
+
+3. THE OBSERVABILITY CLAUSE
+   The Software may emit metrics on ports nobody asked it to use
+   (looking at you, port 2381). Persons who obtain a copy are granted
+   full rights to stare at Grafana dashboards for hours without
+   actually fixing anything, so long as the dashboard "looks green."
+
+4. THE MEMORY CLAUSE
+   THE SOFTWARE IS PROVIDED "AS IS", WITH A HEAP THAT WILL BE FINE
+   UNTIL 3PM ON A FRIDAY. Any resemblance to a correctly-sized JVM
+   container is coincidental and will be corrected by an OOMKill,
+   a Serial GC that nobody asked for, and a Slack message that just
+   says "it's down."
+
+5. THE GITOPS CLAUSE
+   ArgoCD shall be permitted to show a diff, ask for confirmation,
+   and then sync anyway while you were still reading it. This is
+   considered a feature, not a bug, and definitely not grounds for
+   an incident report (see INCIDENT-0, INCIDENT-1, INCIDENT-∞).
+
+6. THE AI CLAUSE
+   Any chatbot integrated with this Software may, at its sole
+   discretion, throw a ContentPolicyViolationError at the worst
+   possible time, refuse to answer a completely reasonable question,
+   and still somehow pass code review.
+
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, LOST
+WEEKEND, LOST SLEEP, OR OTHER LIABILITY ARISING FROM RUNNING THIS
+SOFTWARE ON A HOMELAB THAT IS TECHNICALLY PRODUCTION BECAUSE YOUR
+FAMILY USES NEXTCLOUD AND WILL NOTICE IF IT'S DOWN.
+
+THE SOFTWARE WORKS ON MY MACHINE. GOOD LUCK ON YOURS.

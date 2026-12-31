@@ -1,0 +1,13 @@
+---
+namespace: ngodat0103
+name: homelab
+version: 1.0.0
+readme: README.md
+authors:
+  - ngodat0103
+description: Shared Ansible roles from the home-lab repository
+license_file: LICENSE
+repository: https://github.com/ngodat0103/home-lab
+tags:
+  - teleport
+  - infrastructure

@@ -1,0 +1,53 @@
+---
+- name: Read the package architecture
+  ansible.builtin.command: dpkg --print-architecture
+  register: teleport_agent_arch
+  changed_when: false
+  check_mode: false
+
+- name: Create the keyrings directory
+  ansible.builtin.file:
+    path: "{{ teleport_agent_keyring | dirname }}"
+    state: directory
+    mode: "0755"
+
+- name: Fetch the Teleport APT signing key
+  ansible.builtin.get_url:
+    url: https://apt.releases.teleport.dev/gpg
+    dest: "{{ teleport_agent_keyring }}"
+    mode: "0644"
+  when: not ansible_check_mode
+
+# Overwrites the file: apt_repository would keep the previous major's channel next to the new one.
+- name: Point APT at the channel of the target major version
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/teleport.list
+    content: >
+      deb [arch={{ teleport_agent_arch.stdout }} signed-by={{ teleport_agent_keyring }}]
+      https://apt.releases.teleport.dev/{{ ansible_facts.distribution | lower }}
+      {{ ansible_facts.distribution_release }} stable/v{{ teleport_agent_target_major }}
+    owner: root
+    group: root
+    mode: "0644"
+  register: teleport_agent_repo
+
+- name: Explain why the install is not simulated
+  ansible.builtin.debug:
+    msg: "Check mode: the new APT channel is not written yet, so the install is skipped."
+  when: ansible_check_mode and teleport_agent_repo is changed
+
+- name: Install and hold the package
+  when: not (ansible_check_mode and teleport_agent_repo is changed)
+  block:
+    - name: Install the package
+      ansible.builtin.apt:
+        name: "teleport={{ teleport_agent_target }}"
+        update_cache: "{{ teleport_agent_repo is changed or teleport_agent_installed != teleport_agent_target }}"
+        allow_change_held_packages: true
+        allow_downgrade: "{{ teleport_agent_allow_downgrade | bool }}"
+
+    # Otherwise a routine "apt upgrade" could make the agent newer than the cluster.
+    - name: Hold the package
+      ansible.builtin.dpkg_selections:
+        name: teleport
+        selection: hold

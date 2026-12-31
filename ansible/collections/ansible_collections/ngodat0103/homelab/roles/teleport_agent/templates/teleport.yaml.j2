@@ -1,0 +1,19 @@
+# Written by the teleport_agent Ansible role when this server joined.
+version: v3
+teleport:
+  nodename: {{ teleport_agent_nodename | to_json }}
+  data_dir: /var/lib/teleport
+  join_params:
+    method: token
+    token_name: {{ teleport_agent_join_token | to_json }}
+  proxy_server: {{ teleport_agent_proxy | to_json }}
+  log:
+    output: stderr
+    severity: INFO
+auth_service:
+  enabled: false
+proxy_service:
+  enabled: false
+ssh_service:
+  enabled: true
+  labels: {{ teleport_agent_labels | to_json }}

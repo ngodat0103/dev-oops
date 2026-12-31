@@ -1,0 +1,54 @@
+---
+- name: Read the cluster version
+  ansible.builtin.uri:
+    url: "https://{{ teleport_agent_proxy }}/webapi/ping"
+    return_content: true
+  register: teleport_agent_ping
+  delegate_to: localhost
+  become: false
+  check_mode: false
+
+- name: Check the operating system
+  ansible.builtin.assert:
+    that: ansible_facts.os_family == 'Debian'
+    fail_msg: "This role supports Debian and Ubuntu only."
+
+- name: Read installed packages
+  ansible.builtin.package_facts:
+
+- name: Check that the version is supported
+  ansible.builtin.assert:
+    that:
+      - teleport_agent_target is match('^\d+\.\d+\.\d+$')
+      - teleport_agent_target is version(teleport_agent_ping.json.server_version, '<=')
+      - >-
+        teleport_agent_installed == ''
+        or teleport_agent_target_major | int <= teleport_agent_installed.split('.')[0] | int + 1
+      - >-
+        teleport_agent_installed == ''
+        or teleport_agent_target is version(teleport_agent_installed, '>=')
+        or teleport_agent_allow_downgrade | bool
+    success_msg: "{{ teleport_agent_installed | default('not installed', true) }} -> {{ teleport_agent_target }}"
+    fail_msg: >-
+      Refusing {{ teleport_agent_installed | default('not installed', true) }} -> {{ teleport_agent_target }}
+      (cluster: {{ teleport_agent_ping.json.server_version }}).
+      Agents must not be newer than the cluster or skip a major version.
+      Going back needs -e teleport_agent_allow_downgrade=true.
+
+- name: Look for the agent config
+  ansible.builtin.stat:
+    path: "{{ teleport_agent_config }}"
+  register: teleport_agent_config_file
+
+- name: Check whether the agent is connected
+  ansible.builtin.command: teleport debug readyz
+  register: teleport_agent_ready_before
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Check that a new server has a join token
+  ansible.builtin.assert:
+    that: teleport_agent_config_file.stat.exists or teleport_agent_join_token | length > 0
+    fail_msg: "This server has not joined Teleport. Set teleport_agent_join_token."
+    quiet: true
