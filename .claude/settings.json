@@ -13,12 +13,21 @@
       "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/ansible_guard.py\""
     }
   ]
+}, 
+{
+  "matcher": "Bash|Monitor",
+  "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/kube_guard.py\"" }]
 }
   ],
     "PostToolUse": [{
       "matcher": "Bash|Read|Grep|WebFetch|mcp__.*",
       "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/secret_guard.py\"" }]
-    }],
+    },
+    {
+    "matcher": "Edit|Write",
+    "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/comment_lint.py\" --hook" }]
+    }
+  ],
     "PostToolUseFailure": [{
       "matcher": "Bash|Read|Grep|WebFetch|mcp__.*",
       "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/secret_guard.py\"" }]
