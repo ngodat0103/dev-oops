@@ -42,7 +42,7 @@ module "ubuntu_server" {
   cpu_type          = "host"
   boot_disk_size    = 256
   cpu_cores         = 4
-  public_key        = file("~/OneDrive/credentials/ssh/akira-ubuntu-server/root/id_rsa.pub")
+  public_key        = file("~/Onedrive/credentials/ssh/akira-ubuntu-server/root/id_rsa.pub")
   on_boot           = true
   network_model     = "e1000e"
   startup_config = {

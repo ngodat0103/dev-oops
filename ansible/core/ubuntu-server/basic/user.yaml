@@ -13,7 +13,7 @@
       groups: ["sudo","docker"]
       password: "$6$Fm5U5THoLdpNM8hW$1PNJSoXJOcUkconcw9BF.mZKlKG0l0ss11qcSPW8/024hIkKVi4kWqsnFeVWrJ4z/HBK/UNlQXwkG8d/XtqcW0"
       shell: /bin/bash
-      ssh_key_file: "~/OneDrive/ssh/akira-ubuntu-server/akira/id_rsa"
+      ssh_key_file: "~/Onedrive/credentials/ssh/akira-ubuntu-server/akira/id_rsa"
       state: present
    - name: Make sure .ssh directory existed
      ansible.builtin.file:
@@ -23,7 +23,7 @@
       group: akira
    - name: Put public key
      ansible.builtin.copy:
-      src: "~/OneDrive/ssh/akira-ubuntu-server/akira/id_rsa.pub"
+      src: "~/Onedrive/credentials/ssh/akira-ubuntu-server/akira/id_rsa.pub"
       dest: "/home/akira/.ssh/authorized_keys"
       owner: akira
       group: akira
