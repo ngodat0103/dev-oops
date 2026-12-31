@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -91,6 +92,15 @@ class KubeGuard(unittest.TestCase):
     def test_places_it_cannot_check(self):
         for command in ("ssh host kubectl get ns", "ssh host 'kubectl get ns'", "docker exec c kubectl get ns",
                         "sudo kubectl get ns", "K=kubectl; $K get ns", "kubectl get ns 'unclosed"):
+            with self.subTest(command):
+                self.assertTrue(self.blocked(command), command)
+
+    def test_only_its_own_test_file_is_exempt(self):
+        own = os.path.abspath(__file__)
+        shutil.copy(own, self.dir)
+        self.assertFalse(self.blocked(f"python3 {own}", "work"))
+        for command in ("python3 test_kube_guard.py", f"python3 {own}; kubectl --context work get ns",
+                        f"cat > {own} <<EOF\nkubectl --context work get ns\nEOF\npython3 {own}"):
             with self.subTest(command):
                 self.assertTrue(self.blocked(command), command)
 

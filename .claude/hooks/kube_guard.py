@@ -36,6 +36,7 @@ SWITCH = re.compile(
 CONTEXT_FLAGS = {"--context", "--kube-context", "--kubecontext"}
 SERVER_FLAGS = {"--server", "--kube-apiserver"}
 KUBECONFIG_ENV = {"KUBECONFIG", "HELM_KUBECONTEXT", "HELM_KUBEAPISERVER"}
+OWN_TESTS = os.path.realpath(os.path.join(os.path.dirname(__file__), "../../scripts/test_kube_guard.py"))
 
 LOCAL = {
     "kubectl": {"completion", "kustomize", "help", "options", "plugin"},
@@ -198,6 +199,8 @@ class Checker:
                     self.check_script(body, depth)
             return
         full = os.path.join(self.cwd, os.path.expanduser(path))
+        if os.path.realpath(full) == OWN_TESTS:
+            return
         if not os.path.isfile(full) or os.path.getsize(full) > MAX_SCRIPT:
             return
         with open(full, "rb") as handle:
