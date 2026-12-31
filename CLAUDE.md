@@ -29,6 +29,7 @@ Do not edit README, troubleshooting or other `*.md` docs unless asked. If a chan
 - `terraform apply` and `destroy`. Run `plan` only.
 - Ansible without `--check --diff`. Tasks with `check_mode: false` run for real even then.
 - Syncing ArgoCD apps, `argocd.sh --apply`, and any other change to a live system.
+- Any Kubernetes cluster other than the home lab, and switching the context. `kube_guard.py` blocks both.
 - Editing `.claude/settings.json` or `.claude/hooks/secret_guard.py`; the hook blocks it.
 
 If a hook blocks a command, give the user the exact command to run. Hooks mask secrets in tool output, so never write a masked value back to a file.
@@ -68,6 +69,7 @@ cd kubernetes/argocd/argocd-crd && ./argocd.sh --diff
 - **A push deploys CrowdSec.** It is the only enabled app that auto-syncs. A config change restarts AppSec, and Traefik blocks all traffic behind the `crowdsec` middleware while AppSec is unreachable. Everything else waits for a manual sync.
 - **Deleting an ArgoCD `Application` deletes its PVCs** if it has the `resources-finalizer.argocd.argoproj.io` finalizer. Remove the finalizer first. See [INCIDENT-0](ansible/kubernetes/INCIDENT-0.md).
 - **One deployer per component.** Kubespray addon flags stay `false` for anything ArgoCD or Helm manages. Upgrade with `upgrade-cluster.yml`, never `cluster.yml`.
+- **The cluster guard hardcodes the API server addresses.** If the VIP or a control plane IP changes, update `ALLOWED_SERVERS` in `.claude/hooks/kube_guard.py`, then run `python3 scripts/test_kube_guard.py`.
 - **PostgreSQL PVCs use reclaim policy `Delete`,** and backups are kept for one day.
 - **`files/*` in charts become ConfigMaps.** Even a comment change there shows up as a diff in ArgoCD.
 - **`home-lab` and `dev-oops` are the same GitHub repository.** Both names appear in `repoURL`.

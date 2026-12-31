@@ -12,7 +12,7 @@ Configures everything that is not a Kubernetes workload. For the overall picture
 | `core/vpn-server/` | OpenVPN with OTP, swap |
 | `teleport-agent/` | Teleport agents on the servers: install, join, upgrade |
 | `collections/` | Roles shared with other playbooks and projects |
-| `proxmox/` | Hypervisor: GRUB, power, firewall, APT repositories, node-exporter, disk metrics |
+| `proxmox/` | Hypervisor: GRUB, power, saving firewall rules, APT repositories, node-exporter, disk metrics |
 | `kubernetes/` | The cluster, through Kubespray. See [its readme](kubernetes/readme.md) |
 
 ## Usage
@@ -26,6 +26,19 @@ ansible-playbook -i inventory.ini ubuntu-server/apps/traefik.yaml
 ```
 
 Some values are encrypted with Ansible Vault. Add `--ask-vault-pass` if no vault password is configured on your machine.
+
+Some playbooks use roles that are not in this repository. Install them first:
+
+```bash
+ansible-galaxy role install geerlingguy.swap
+ansible-galaxy collection install prometheus.prometheus grafana.grafana
+```
+
+`core/vpn-server/main.yaml` also needs the OpenVPN role, which `--recurse-submodules` does not fetch. From the repository root:
+
+```bash
+git clone https://github.com/ngodat0103/ansible-role-openvpn.git ansible/core/vpn-server/openvpn-role
+```
 
 ## Shared roles
 

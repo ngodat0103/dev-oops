@@ -4,8 +4,10 @@ The `kubespray` submodule pins the Kubespray version, and `kube_version` in `gro
 
 > ⚠️ This guide builds a new cluster. To upgrade the existing one, use `upgrade-cluster.yml` and go through the checklist in [INCIDENT-0](INCIDENT-0.md) first.
 
+> ⚠️ The submodule on the main workstation has an uncommitted change in `roles/upgrade/pre-upgrade/defaults/main.yml`: `drain_fallback_enabled: true` and `drain_fallback_timeout: 180s`. If a normal drain fails during an upgrade, Kubespray then drains the node again without respecting PodDisruptionBudgets. A fresh clone does not have this change, and resetting or updating the submodule can lose it.
+
 ## 1. Requirements
-- Kubernetes infrastructure has already been provisioned using [Terraform](https://github.com/ngodat0103/home-lab/blob/78b9e58daded8fd905d2746e037d1dfddbe6eb6e/tf/proxmox/main.tf#L149-L194).  
+- Kubernetes infrastructure has already been provisioned using [Terraform](../../tf/proxmox/main.tf) (modules `k8s_masters` and `k8s_workers`).  
   👉 Ensure the VMs are created and reachable via SSH before continuing.  
 
 ![Proxmox Infrastructure](docs/proxmox.png)
@@ -49,6 +51,13 @@ ansible-playbook -i ../production.ini cluster.yml -v
 
 ![Ansible Successful Deployment](docs/ansible-succesfully-deploy.png)
 
+### Step 3: Install the NFS Client
+Jellyfin, qBittorrent and Nextcloud mount NFS volumes, so every node needs `nfs-common`. Still in `kubespray/`, run this after the deployment, because it restarts kubelet:
+
+```bash
+ansible-playbook -i ../production.ini ../install-nfs-client.yaml
+```
+
 ---
 
 ## 4. Configure kubectl Access
@@ -57,7 +66,7 @@ After deployment, copy the generated `super-admin.conf` kubeconfig from one of y
 ⚠️ **Backup your existing kubeconfig** first if you already have one.
 
 ```bash
-scp -i ~/OneDrive/credentials/ssh/k8s/prod/id_rsa \
+scp -i ~/Onedrive/credentials/ssh/k8s/prod/id_rsa \
   root@192.168.1.180:/etc/kubernetes/super-admin.conf \
   ~/.kube/config.yaml
 ```

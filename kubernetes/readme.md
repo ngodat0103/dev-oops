@@ -38,8 +38,27 @@ If an app uses something another app provides, sync the provider first. For exam
 
 Encrypted `*.enc.yaml` files are committed and decrypted by ArgoCD at sync time. Edit them with `sops edit <file>`. Plaintext `secrets.yaml` files are ignored by Git and should stay that way.
 
-Grafana's database password lives in two places that must match: its own encrypted file, and `cnpgRoles` in `stateful/postgresql/secrets.enc.yaml`.
+These Secrets are not in Git, so create them by hand on a new cluster:
+
+| Namespace | Secrets |
+|-----------|---------|
+| `argocd` | `sops-age-key` (key `keys.txt`), before installing ArgoCD |
+| `traefik` | `traefik-secret` |
+| `crowdsec` | `crowdsec`, `crowdsec-ui` |
+| `prod-postgresql` | `cloudflare-r2`, `postgres-admin` |
+| `kube-prometheus-stack` | `alertmanager-smtp-credentials` |
+| `pgadmin4` | `pgadmin4-secret` |
+| `sonarqube` | `sonarqube` |
+| `velero` | `velero-secret` |
+
+The database passwords of Grafana and Teleport each live in two places that must match: the app's own encrypted file (for Teleport, inside `pg-pass`), and `cnpgRoles` in `stateful/postgresql/secrets.enc.yaml`.
 
 ## Exposing an app
 
 Pick the middlewares from the [ingress policy](../README.md#ingress-policy-traefik), then add the DNS record in `tf/cloudflare/dns/main.tf`. Before making an app public, check for pages that need no login, such as `/metrics`.
+
+## Teleport access
+
+To give someone access, add them to a GitHub team listed in `stateless/teleport/teams/`. To map another team, add a file there and sync `teleport`. Files in `stateless/teleport/role/` are deployed only if their kind is `TeleportRoleV7`.
+
+GitHub is the only way to sign in. If it fails, SSH to the servers directly over the LAN. To bring back password login, revert commit `b6bf76b`, push, and sync `teleport`.

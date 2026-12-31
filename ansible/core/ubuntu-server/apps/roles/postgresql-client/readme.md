@@ -5,5 +5,6 @@ on Debian/Ubuntu using the official PostgreSQL Global Development Group (PGDG) r
 
 ```yaml
 pg_major: "16"  # PostgreSQL major version
-pgdg_keyring_path: /etc/apt/keyrings/postgresql.gpg
+pgdg_keyring_path: /etc/apt/keyrings/postgresql.asc
 pgdg_repo: "http://apt.postgresql.org/pub/repos/apt"
+```

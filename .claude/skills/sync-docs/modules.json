@@ -9,7 +9,7 @@
     "docs": [
       "tf/readme.md"
     ],
-    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+    "synced": "4558d2fdfbf8b765374227f24cf551883c532825"
   },
   "dns": {
     "paths": [
@@ -19,7 +19,7 @@
       "tf/readme.md",
       "tf/cloudflare/dns/readme.md"
     ],
-    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+    "synced": "4558d2fdfbf8b765374227f24cf551883c532825"
   },
   "ansible": {
     "paths": [
@@ -35,7 +35,7 @@
       "ansible/core/ubuntu-server/apps/roles/postgresql-client/readme.md",
       "ansible/core/ubuntu-server/observation-and-monitoring/grafana/readme.md"
     ],
-    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+    "synced": "4558d2fdfbf8b765374227f24cf551883c532825"
   },
   "cluster": {
     "paths": [
@@ -54,7 +54,7 @@
     "docs": [
       "kubernetes/readme.md"
     ],
-    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+    "synced": "4558d2fdfbf8b765374227f24cf551883c532825"
   },
   "apps": {
     "paths": [
@@ -66,7 +66,7 @@
     "docs": [
       "kubernetes/readme.md"
     ],
-    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+    "synced": "4558d2fdfbf8b765374227f24cf551883c532825"
   },
   "recovery": {
     "paths": [
@@ -79,7 +79,7 @@
       "disaster-recovery/postgresql/readme.md",
       "disaster-recovery/vaultwarden/Backup/README.md"
     ],
-    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+    "synced": "4558d2fdfbf8b765374227f24cf551883c532825"
   },
   "tooling": {
     "paths": [
@@ -90,6 +90,6 @@
     "docs": [
       "CLAUDE.md"
     ],
-    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+    "synced": "4558d2fdfbf8b765374227f24cf551883c532825"
   }
 }

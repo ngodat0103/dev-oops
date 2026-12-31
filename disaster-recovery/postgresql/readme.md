@@ -1,6 +1,6 @@
 # PostgreSQL Disaster Recovery Plan
 > **Stack:** CloudNativePG · Barman Cloud Plugin · Cloudflare R2 · Kubernetes  
-> **Last Updated:** April 27, 2026
+> **Last Updated:** December 31, 2026
 
 ---
 
@@ -31,9 +31,8 @@
 └─────────────────────────────┘                          └──────────────────────────┘
          │
          ▼
-  LoadBalancer Services
-  ├── postgresql-externnal-rw  (Primary)
-  └── postgresql-externnal-ro  (Replica)
+  LoadBalancer Service
+  └── postgresql-external-rw  (Primary)
 ```
 
 **Components:**
@@ -58,7 +57,7 @@
 
 ## 3. Prerequisites
 
-Ensure the following are in place before executing any restore:
+Ensure the following are in place before executing any restore. In this repo, `<namespace>` and `<app-name>` are both `prod-postgresql`.
 
 ```bash
 # 1. Verify the ObjectStore resource exists
@@ -69,13 +68,20 @@ kubectl get secret cloudflare-r2 -n <namespace> \
   -o jsonpath='{.data}' | jq 'keys'
 # Expected: ["ACCESS_KEY", "SECRET_KEY"]
 
-# 3. Verify ArgoCD app is accessible
+# 3. Verify the superuser secret exists with correct keys
+kubectl get secret postgres-admin -n <namespace> \
+  -o jsonpath='{.data}' | jq 'keys'
+# Expected: ["password", "username"]
+
+# 4. Verify ArgoCD app is accessible
 argocd app get <app-name>
 
-# 4. Confirm the backup folder exists in R2
+# 5. Confirm the backup folder exists in R2
 # Check via Cloudflare R2 dashboard or rclone:
 rclone ls r2:cnpg-postgresql/postgresql/base/
 ```
+
+> ⚠️ The chart creates neither Secret. After losing the whole Kubernetes cluster, create `cloudflare-r2` and `postgres-admin` before syncing.
 
 **Required tools:** `kubectl`, `argocd` CLI, `jq`, Cloudflare R2 dashboard access.
 
@@ -92,6 +98,7 @@ kind: ObjectStore
 metadata:
   name: cloudflare-r2
 spec:
+  retentionPolicy: 1d
   configuration:
     destinationPath: s3://cnpg-postgresql/
     endpointURL: https://<account-id>.r2.cloudflarestorage.com
@@ -120,6 +127,9 @@ spec:
   backupOwnerReference: self
   cluster:
     name: postgresql
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
 ```
 
 ### WAL Archiving
@@ -163,6 +173,8 @@ ERROR: WAL archive check failed for server postgresql: Expected empty archive
 
 ### Step 1 — Prepare the Recovery Manifest
 
+Start from the current [`templates/cluster.yaml`](../../kubernetes/argocd/argocd-app/stateful/postgresql/templates/cluster.yaml) and change only the parts shown below. Keep `postgresql.parameters`, `resources`, `priorityClassName` and `managed.services`.
+
 Ensure `spec.plugins` is **commented out** and `spec.bootstrap.recovery` is configured:
 
 ```yaml
@@ -173,7 +185,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "1"
 spec:
-  imageName: ghcr.io/cloudnative-pg/postgresql:16.9
+  imageName: ghcr.io/ngodat0103/dev-oops/cnpg-postgresql-wal2json:16.14
 
   enableSuperuserAccess: true
   superuserSecret:
@@ -216,7 +228,7 @@ spec:
 ### Step 2 — Apply via ArgoCD
 
 ```bash
-# Sync ArgoCD app with the recovery manifest
+# Push the recovery manifest to master first: ArgoCD syncs from GitHub, not your working copy
 argocd app sync <app-name> --force
 
 # Or apply directly
@@ -293,7 +305,7 @@ kubectl exec -it -n <namespace> postgresql-1 -- psql -U postgres \
   -c "SELECT application_name, replay_lag FROM pg_stat_replication;"
 
 # 5. Check application connectivity via LoadBalancer
-kubectl get svc -n <namespace> | grep postgresql-externnal
+kubectl get svc -n <namespace> | grep postgresql-external
 ```
 
 ---
@@ -329,7 +341,7 @@ kubectl get cluster -n <namespace> postgresql \
 |------|--------|---------|
 | 1 | Delete the broken cluster | `kubectl delete cluster -n <namespace> postgresql` |
 | 2 | Verify PVCs are deleted | `kubectl get pvc -n <namespace>` |
-| 3 | Comment out `spec.plugins` in manifest | Edit `cluster.yaml` |
+| 3 | Comment out `spec.plugins`, and add `bootstrap.recovery` and `externalClusters` ([Step 1](#step-1--prepare-the-recovery-manifest)). **Without them CNPG creates an empty cluster** | Edit `cluster.yaml` |
 | 4 | Apply recovery manifest | `kubectl apply -f cluster.yaml` |
 | 5 | Monitor restore | `kubectl get cluster -n <namespace> postgresql -w` |
 | 6 | Validate data | See [Section 7](#7-post-restore-validation) |
@@ -341,7 +353,7 @@ kubectl get cluster -n <namespace> postgresql \
 
 ## 10. Automated Backup Verification (CI)
 
-> ⚠️ **Currently disabled.** The workflow is parked in `backlog/`. Move it to `.github/workflows/` to enable it.
+> ⚠️ **Currently disabled.** The workflow is parked in `backlog/` and no longer matches the repo. Before moving it to `.github/workflows/`, create a recovery tag from the current Helm chart, remove `--source-position 2`, and give its ArgoCD the SOPS tools and Age key.
 
 **Workflow file:** `backlog/postgresql-backup-test.yml`  
 **Runs on:** GitHub-hosted `ubuntu-latest` (the `hephaestus` self-hosted runner was decommissioned April 27, 2026)
@@ -361,7 +373,7 @@ An automated end-to-end backup verification runs on a schedule to prove that the
 Provision ephemeral DOKS cluster
         │
         ▼
-Deploy ArgoCD + app-of-app (postgresql only)
+Deploy ArgoCD + app-of-app (only cert-manager and postgresql are synced explicitly)
         │
         ▼
 Sync cert-manager → create namespace & secrets (R2 creds, postgres-admin)
