@@ -1,6 +1,7 @@
-# Only accept requests that arrive through the Cloudflare proxy.
-# Matches the connection IP on purpose (no ipStrategy), so X-Forwarded-For cannot spoof it.
-# Ranges: https://www.cloudflare.com/ips-v4
+# Trap: setting ipStrategy would match X-Forwarded-For, which clients can forge.
+# Source: https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/ipallowlist/
+# Trap: the same ranges are repeated in the Traefik values and the other middlewares.
+# Source: https://www.cloudflare.com/ips-v4
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:

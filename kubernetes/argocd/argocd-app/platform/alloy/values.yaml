@@ -1,5 +1,5 @@
 alloy:
-  # https://artifacthub.io/packages/helm/grafana/alloy/1.11.0?modal=values
+  # Reference: https://artifacthub.io/packages/helm/grafana/alloy/1.11.0?modal=values
   alloy:
     extraEnv:
     - name: GOMEMLIMIT
@@ -19,7 +19,7 @@ alloy:
       varlog: true
       dockercontainers: false
     configMap:
-      create: false # Disable create for use existing configMap create by this chart
+      create: false
       name: alloy
       key: config.alloy
   clustering:

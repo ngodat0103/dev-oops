@@ -1,15 +1,9 @@
 #!/bin/bash
 
-# Cloudflare Maintenance Mode Script
-# This script enables or disables maintenance mode by creating/deleting a Cloudflare page rule
-# that redirects all traffic to a maintenance page.
-
-# Configuration
 API_TOKEN="${CLOUDFLARE_API_TOKEN:-your_api_token_here}"
 ZONE_ID="ab6606e8b3aad0b66008eb26f2dd3660"
 MAINTENANCE_URL="https://maintainance.datrollout.workers.dev/"
 
-# Function to enable maintenance mode
 enable_maintenance() {
     echo "Enabling maintenance mode..."
 
@@ -44,7 +38,6 @@ enable_maintenance() {
     fi
 }
 
-# Function to list current page rules
 list_rules() {
     echo "Fetching page rules..."
     response=$(curl -s "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/pagerules" \
@@ -58,7 +51,6 @@ list_rules() {
 disable_maintenance() {
     echo "Disabling maintenance mode..."
 
-    # Get the page rule ID for the maintenance rule
     rule_id=$(curl -s "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/pagerules" \
               -H "Authorization: Bearer $API_TOKEN" | jq -r '.result[] | select(.targets[0].constraint.value == "*datrollout.dev/*") | .id')
 
@@ -79,7 +71,6 @@ disable_maintenance() {
     fi
 }
 
-# Main script logic
 case "${1:-}" in
     enable)
         enable_maintenance

@@ -19,5 +19,5 @@ spec:
     targetRevision: "v4.13.4"
     path: deploy
     directory:
-      exclude: "{csi-nfs-node-windows.yaml,storageclass.yaml,csi-snapshot-controller.yaml}" # Don't need StorageClass, I rather to configure manually to control
+      exclude: "{csi-nfs-node-windows.yaml,storageclass.yaml,csi-snapshot-controller.yaml}"
 {{- end }}

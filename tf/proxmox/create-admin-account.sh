@@ -5,9 +5,6 @@ LOG_LIB_URL="${LOG_LIB_URL:-https://raw.githubusercontent.com/ngodat0103/common-
 
 source <(curl -fsl ${LOG_LIB_URL}) || exit 1
 
-# Create a PVE user and an API token with full privileges (inherits the user's rights)
-# Saves Terraform-friendly env vars to /root/<user>_api_token.env
-
 require_root() {
   if [[ $(id -u) -ne 0 ]]; then
     print_error "This script must be run as root." >&2
@@ -21,7 +18,6 @@ prompt_credentials() {
     USERNAME_INPUT="akira"
   fi
 
-  # If no realm is included, default to @pve
   if [[ "$USERNAME_INPUT" == *"@"* ]]; then
     USERID="$USERNAME_INPUT"
   else
@@ -56,13 +52,11 @@ create_token_full_priv() {
 
   TOKEN_JSON="$(pveum user token add "$USERID" "$TOKEN_ID" --privsep 0 --output-format json)"
 
-  # Extract values with grep/sed
   FULL_TOKENID=$(echo "$TOKEN_JSON" | sed -n 's/.*"full-tokenid":"\([^"]*\)".*/\1/p')
   VALUE=$(echo "$TOKEN_JSON" | sed -n 's/.*"value":"\([^"]*\)".*/\1/p')
 
   FULL_LINE="${FULL_TOKENID}=${VALUE}"
 
-  # Write augmented JSON manually
   cat > /root/admin_token.json <<EOF
 $TOKEN_JSON
 ,"fullformat":"$FULL_LINE"}

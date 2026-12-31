@@ -1,4 +1,4 @@
-# https://cloudnative-pg.io/docs/1.30/cloudnative-pg.v1/#databaserole
+# Reference: https://cloudnative-pg.io/docs/1.30/cloudnative-pg.v1/#databaserole
 {{- range $key, $val := .Values.cnpgRoles }}
 {{- $role := $val | default dict }}
 ---

@@ -1,6 +1,9 @@
-# https://artifacthub.io/packages/helm/grafana-community/loki/18.11.7?modal=values
+# Reference: https://artifacthub.io/packages/helm/grafana-community/loki/18.11.7?modal=values
 
-## The Rules in Loki and Grafana are too confusing to reasoning: check https://github.com/grafana/grafana/issues/42735
+# Trap: with auth_enabled: false the tenant is "fake", so sidecar.rules.folder must be
+# rulerConfig.storage.local.directory + "/fake", or the rules API returns 400.
+# Source: https://grafana.com/docs/loki/latest/operations/multi-tenancy/
+# Reference: https://github.com/grafana/grafana/issues/42735
 loki:
   monitoring:
     serviceMonitor:

@@ -1,4 +1,4 @@
-# https://docs.ansible.com/ansible/latest/collections/ansible/posix/mount_module.html
+# Reference: https://docs.ansible.com/ansible/latest/collections/ansible/posix/mount_module.html
 - name: 'Manage storage'
   hosts: 'ubuntu-server'
   become: yes

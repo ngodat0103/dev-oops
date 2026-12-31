@@ -20,7 +20,6 @@ GUARDED = {"ansible", "ansible-playbook", "ansible-pull", "ansible-console"}
 READ_ONLY_MODULES = {"ping", "setup"}
 NO_TASKS = {"--syntax-check", "--list-hosts", "--list-tasks", "--list-tags", "--version", "--help"}
 
-# Options that take a value, so "-e --check" is not mistaken for a dry run.
 SHORT_WITH_VALUE = set("eiltucTfM")
 ADHOC_SHORT_WITH_VALUE = SHORT_WITH_VALUE | set("maBP")
 LONG_WITH_VALUE = {
@@ -36,7 +35,6 @@ LONG_WITH_VALUE = {
 
 SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
 KEYWORDS = {"if", "then", "else", "elif", "do", "while", "until", "!", "{", "}", "time"}
-# Programs that run the command given in their arguments, with their options that take a value.
 WRAPPERS = {
     "sudo": {"-u", "-g", "-h", "-p", "-C", "-T", "-D", "-R", "--user", "--group", "--chdir"},
     "doas": {"-u", "-C"},
@@ -49,8 +47,7 @@ WRAPPERS = {
     "nohup": set(), "setsid": set(), "exec": {"-a"}, "command": set(), "builtin": set(),
     "uvx": {"--from", "--with", "-p", "--python"},
 }
-RUNNERS = {"uv", "poetry", "pipx", "pipenv"}  # "<runner> run <command>"
-# Programs whose arguments are only text or file names.
+RUNNERS = {"uv", "poetry", "pipx", "pipenv"}
 TEXT_ONLY = {
     "echo", "printf", "grep", "egrep", "fgrep", "rg", "ugrep", "cat", "head", "tail", "less",
     "sed", "awk", "ls", "which", "type", "whereis", "man", "git", "gh", "cd", "mkdir", "touch",
@@ -59,7 +56,7 @@ TEXT_ONLY = {
     "case", "select", "ansible-doc", "ansible-lint", "ansible-galaxy", "ansible-config",
     "ansible-inventory", "ansible-vault",
 }
-SUBSTITUTION = "\0"  # stands for $(...) and `...` inside a word
+SUBSTITUTION = "\0"
 MAX_DEPTH = 8
 MAX_SCRIPT = 1_000_000
 
@@ -79,9 +76,9 @@ class Blocked(Exception):
 class Command:
     def __init__(self):
         self.words = []
-        self.inputs = []    # files read with <
-        self.outputs = []   # files written with >
-        self.bodies = []    # heredocs and here-strings
+        self.inputs = []
+        self.outputs = []
+        self.bodies = []
 
 
 def closing_paren(text, start):
@@ -221,7 +218,7 @@ def parse(text):
                 i += 1
         elif c in "<>" or (c == "&" and text.startswith("&>", i)):
             if word is not None and word[0].isdigit() and not word[1]:
-                word = None  # file descriptor, as in 2>file
+                word = None
             end_word()
             if c == "&":
                 i += 1
@@ -322,7 +319,7 @@ def unwrap(words):
                 words = words[1:]
         elif name in WRAPPERS:
             if name == "command" and words[1:2] and words[1] in ("-v", "-V"):
-                return []  # only looks the command up
+                return []
             rest = words[1:]
             while rest and rest[0].startswith("-"):
                 rest = rest[2:] if rest[0] in WRAPPERS[name] else rest[1:]
@@ -349,7 +346,7 @@ class Checker:
         """Check a script that is about to run."""
         name = os.path.basename(path)
         if any(os.path.basename(out) == name for c in commands for out in c.outputs):
-            self.check_all_text(commands, depth)  # written by this same command
+            self.check_all_text(commands, depth)
         full = os.path.join(self.cwd, os.path.expanduser(path))
         if not os.path.isfile(full) or os.path.getsize(full) > MAX_SCRIPT:
             if any(MENTION.search(t) for c in commands for t in c.words + c.bodies):
@@ -362,7 +359,7 @@ class Checker:
         script = data.decode("utf-8", "replace")
         first = script.split("\n", 1)[0]
         if first.startswith("#!") and not re.search(r"\b(ba|z|da|k)?sh\b", first):
-            return  # another language
+            return
         if MENTION.search(script) or RISKY_NAME.search(script):
             self.check(script, depth + 1)
 
@@ -387,7 +384,7 @@ class Checker:
             return self.check_file(args[i], commands, depth)
         for path in command.inputs:
             self.check_file(path, commands, depth)
-        return self.check_all_text(commands, depth)  # reads its commands from stdin
+        return self.check_all_text(commands, depth)
 
     def check_command(self, command, commands, text, depth):
         words = unwrap(command.words)
@@ -421,7 +418,7 @@ class Checker:
                     check_ansible(os.path.basename(arg), args[i + 1:])
                     break
                 if re.search(r"\s", arg) and MENTION.search(arg):
-                    self.check(arg, depth + 1)  # as in: ssh host "ansible-playbook ..."
+                    self.check(arg, depth + 1)
 
     @staticmethod
     def check_python(args):
@@ -467,7 +464,7 @@ def main():
         Checker(cwd).check(text)
     except Blocked as reason:
         block(reason)
-    except Exception as error:  # fail closed, but only when Ansible is involved
+    except Exception as error:
         if MENTION.search(text):
             block(f"could not understand this command ({error})")
 

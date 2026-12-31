@@ -69,7 +69,6 @@ module "ubuntu_server" {
     }
   }
 }
-#Push metrics to influxdb hosted in Ubuntu vm
 resource "proxmox_virtual_environment_metrics_server" "influxdb_server" {
   count               = var.influxdb_token == null ? 0 : 1
   name                = "influxdb-ubuntu-server"

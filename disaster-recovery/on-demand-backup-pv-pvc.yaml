@@ -14,4 +14,4 @@ spec:
   defaultVolumesToFsBackup: false
   snapshotVolumes: false
   storageLocation: r2-cloudflare
-  ttl: 0s # never expires
+  ttl: 0s

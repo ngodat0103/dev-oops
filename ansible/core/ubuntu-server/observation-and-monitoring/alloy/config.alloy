@@ -1,4 +1,3 @@
-// --- Discover system log files ---
 local.file_match "system_logs" {
   path_targets = [
     {
@@ -9,7 +8,6 @@ local.file_match "system_logs" {
   ]
 }
 
-// --- Optional: light processing for syslog-style lines ---
 loki.process "parse_system_logs" {
   stage.regex {
     expression = "^(?P<log_level>(?i:trace|debug|info|warn|warning|error|fatal|critical))\\b[:\\-\\s]"
@@ -26,7 +24,6 @@ loki.process "parse_system_logs" {
   forward_to = [loki.write.local.receiver]
 }
 
-// --- Read system logs ---
 loki.source.file "system_logs" {
   targets    = local.file_match.system_logs.targets
   forward_to = [loki.process.parse_system_logs.receiver]
@@ -35,12 +32,10 @@ loki.source.file "system_logs" {
 
 
 
-// --- Discover Docker containers ---
 discovery.docker "linux" {
   host = "unix:///var/run/docker.sock"
 }
 
-// --- Relabel rules for Docker ---
 discovery.relabel "logs_integrations_docker" {
   targets = []
 
@@ -56,7 +51,6 @@ discovery.relabel "logs_integrations_docker" {
   }
 }
 
-// --- Log processing pipeline for Docker ---
 loki.process "parse_docker_level" {
   stage.json {
     expressions = {
@@ -110,7 +104,6 @@ loki.process "parse_docker_level" {
   forward_to = [loki.write.local.receiver]
 }
 
-// --- Read Docker logs ---
 loki.source.docker "default" {
   host          = "unix:///var/run/docker.sock"
   targets       = discovery.docker.linux.targets
@@ -119,7 +112,6 @@ loki.source.docker "default" {
     loki.process.parse_docker_level.receiver,
   ]
 }
-// --- Loki Local Writer ---
 loki.write "local" {
   endpoint {
     url = "http://192.168.1.234:3100/loki/api/v1/push"

@@ -8,8 +8,9 @@
   register: teleport_agent_pid
   changed_when: false
 
-# After an upgrade the kernel reports the old binary as "(deleted)". Checking the process
-# instead of the install result also covers a rerun after a failure halfway.
+# Trap: after an upgrade /proc/<pid>/exe ends in "(deleted)". Checking it instead of the install
+# result also covers a rerun after a failure halfway.
+# Source: https://man7.org/linux/man-pages/man5/proc_pid_exe.5.html
 - name: Check whether it runs the installed binary
   ansible.builtin.command: "readlink /proc/{{ teleport_agent_pid.stdout }}/exe"
   register: teleport_agent_exe

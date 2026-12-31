@@ -4,8 +4,6 @@ ENV UV_COMPILE_BYTECODE=1
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 
-# --frozen: strict sync from lockfile
-# --no-install-project: minimal install (deps only)
 RUN uv sync --frozen --no-install-project
 
 FROM python:3.12-slim-trixie

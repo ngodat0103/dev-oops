@@ -20,7 +20,6 @@ start_vms() {
     echo "🚀 Starting VM $vmid ..."
     qm start "$vmid" || true
   done
-  # Wait until all are running
   for vmid in $vms; do
     echo "⏳ Waiting for VM $vmid to be running..."
     while ! qm status "$vmid" | grep -q "status: running"; do
@@ -30,20 +29,17 @@ start_vms() {
   done
 }
 
-# --- Collect VM IDs ---
 WORKERS=$(get_vms_by_tags "Development" "Kubernetes-workers")
 MASTERS=$(get_vms_by_tags "Development" "Kubernetes-masters")
 
 echo -e "📌 Workers:\n$WORKERS"
 echo -e "📌 Masters:\n$MASTERS"
 
-# --- Start sequence ---
 start_vms "$MASTERS"
 start_vms "$WORKERS"
 EOF
 )
 
-# 🚀 Execute remotely on Proxmox
 ssh proxmox "bash -s" <<< "$START_VM_SCRIPT"
 echo "⏳ Waiting for Kubernetes API to be ready..."
 until kubectl version >/dev/null 2>&1; do

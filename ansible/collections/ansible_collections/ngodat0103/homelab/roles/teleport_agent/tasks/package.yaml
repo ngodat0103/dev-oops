@@ -18,7 +18,8 @@
     mode: "0644"
   when: not ansible_check_mode
 
-# Overwrites the file: apt_repository would keep the previous major's channel next to the new one.
+# Trap: apt_repository only adds lines, so the previous major's channel would stay.
+# Source: https://docs.ansible.com/ansible/latest/collections/ansible/builtin/apt_repository_module.html
 - name: Point APT at the channel of the target major version
   ansible.builtin.copy:
     dest: /etc/apt/sources.list.d/teleport.list
@@ -46,7 +47,8 @@
         allow_change_held_packages: true
         allow_downgrade: "{{ teleport_agent_allow_downgrade | bool }}"
 
-    # Otherwise a routine "apt upgrade" could make the agent newer than the cluster.
+    # Trap: "apt upgrade" could make the agent newer than the cluster, which is unsupported.
+    # Source: https://goteleport.com/docs/upgrading/overview/
     - name: Hold the package
       ansible.builtin.dpkg_selections:
         name: teleport

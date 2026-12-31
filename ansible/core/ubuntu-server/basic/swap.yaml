@@ -1,5 +1,5 @@
 ---
-#ansible-galaxy role install geerlingguy.swap
+# Reference: https://github.com/geerlingguy/ansible-role-swap
 
 - name: Configure swap memory
   hosts: ubuntu-server

@@ -1,5 +1,4 @@
 ---
-# teleport_agent_proxy is required and has no default.
 teleport_agent_version: ""
 teleport_agent_allow_downgrade: false
 teleport_agent_join_token: ""

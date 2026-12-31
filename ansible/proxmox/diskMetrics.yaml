@@ -4,7 +4,7 @@
     disk_monitoring_home_dir: /opt/disk-monitoring
     node_exporter_textfile_dir: /var/lib/node_exporter/textfile_collector
     smartmon_bin_path: /usr/local/bin/smartmon.sh
-    smartmon_seagate_special: false   # only set true if you actually run Seagate drives
+    smartmon_seagate_special: false
 
   tasks:
     - name: Ensure dependencies (jq, smartmontools, nvme-cli, git)

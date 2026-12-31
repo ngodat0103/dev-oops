@@ -57,7 +57,6 @@ module "ddns_records" {
       proxied = false
       ttl     = 1
     }
-    // Internal services
     pgadmin4 = {
       type    = "A"
       proxied = false
@@ -96,8 +95,6 @@ module "ddns_records" {
     }
   }
 }
-
-## Firewall
 
 import {
   to = module.personal_firewall.cloudflare_ruleset.default

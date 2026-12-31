@@ -20,7 +20,6 @@ def backup_vaultwarden_data():
     if not source_dir.exists() or not source_dir.is_dir():
         raise RuntimeError(f"Vaultwarden data directory not found: {source_dir}")
 
-    # Clear old backup data to avoid stale files persisting
     if BACKUP_DATA_DIR.exists():
         logger.info(f"Clearing old backup data at {BACKUP_DATA_DIR}")
         shutil.rmtree(BACKUP_DATA_DIR)

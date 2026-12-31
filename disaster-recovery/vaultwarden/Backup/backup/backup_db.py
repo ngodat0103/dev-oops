@@ -10,13 +10,11 @@ load_dotenv()
 
 logger = setup_logger("postgres_backup")
 
-# Use absolute paths based on script location
 SCRIPT_DIR = Path(__file__).parent.resolve()
 BACKUP_DB_DIR = SCRIPT_DIR / "backup" / "db"
 
 DB_TYPE = os.getenv("VAULTWARDEN_DB_TYPE")
 
-# Timeout for pg_dump in seconds (5 minutes should be plenty for most databases)
 PGDUMP_TIMEOUT = int(os.getenv("PGDUMP_TIMEOUT", "300"))
 
 
@@ -66,7 +64,6 @@ def backup_postgres():
     except FileNotFoundError:
         logger.warning("EXECUTABLE MISSING: 'pg_dump' not found.")
 
-        # --- AUTO-INSTALL LOGIC START ---
         logger.info("\n" + "=" * 40)
         logger.info(" ACTION REQUIRED: Installing PostgreSQL 16 Client")
         logger.info("=" * 40 + "\n")

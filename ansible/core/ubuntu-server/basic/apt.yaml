@@ -29,7 +29,6 @@
   - name: Run Docker install script (only if Docker missing)
     command: bash "{{ docker_install_script_path }}"
     args:
-      # Prevent re-running if docker binary exists after install
       creates: /usr/bin/docker
     when: docker_check.rc != 0
   - name: Show Docker version

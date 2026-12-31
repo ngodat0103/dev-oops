@@ -1,4 +1,4 @@
-# Real values come from secrets.enc.yaml (edit with: sops edit secrets.enc.yaml)
+# Reference: kubernetes/argocd/argocd-app/platform/kube-prometheus-stack/secrets.enc.yaml
 secrets:
   grafana:
     adminUser: ""
@@ -7,7 +7,7 @@ secrets:
     githubClientSecret: ""
     databasePassword: ""
 kube-prometheus-stack:
-  #https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack/88.0.1?modal=values
+  # Reference: https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack/88.0.1?modal=values
   kubeEtcd:
     enabled: true
     endpoints:
@@ -27,7 +27,6 @@ kube-prometheus-stack:
         smtp_from: 'alertmanager@datrollout.dev'
         smtp_auth_username: '21521935@gm.uit.edu.vn'
         smtp_auth_password_file: '/etc/alertmanager/secrets/alertmanager-smtp-credentials/password'
-        # smtp_require_tls: true
       inhibit_rules:
       - source_matchers:
         - 'severity = critical'
@@ -94,7 +93,7 @@ kube-prometheus-stack:
       passwordKey: admin-password
     envFromSecret: grafana-github-oauth
     envFromSecrets:
-    - name: grafana-db # key: GF_DATABASE_PASSWORD
+    - name: grafana-db
     grafana.ini:
       database:
         type: postgres
@@ -159,7 +158,7 @@ kube-prometheus-stack:
       podMonitorNamespaceSelector:
         matchExpressions:
         - key: kubernetes.io/metadata.name
-          operator: Exists # matches ALL namespaces
+          operator: Exists
       serviceMonitorSelectorNilUsesHelmValues: false
       serviceMonitorNamespaceSelector:
         matchExpressions:

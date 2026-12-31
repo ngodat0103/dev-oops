@@ -1,7 +1,8 @@
-# https://artifacthub.io/packages/helm/teleport-agent-kube/teleport-cluster?modal=values
+# Reference: https://artifacthub.io/packages/helm/teleport-agent-kube/teleport-cluster?modal=values
 
 secrets:
-  pg-pass: "" # hostname:port:database:username:password # https://www.postgresql.org/docs/current/libpq-pgpass.html
+  # Reference: https://www.postgresql.org/docs/current/libpq-pgpass.html
+  pg-pass: ""
   github-client-secret: ""
 github:
   clientID: "5069c11b598a7a99274e"
@@ -53,18 +54,18 @@ teleport-cluster:
         storage:
           type: postgresql
           conn_string: postgresql://teleport@postgresql-rw.prod-postgresql:5432/teleport_backend?pool_max_conns=5&pool_min_conns=1&pool_max_conn_lifetime=1h&pool_max_conn_idle_time=15m
-          # audit_events_uri: [ "postgresql://teleport@postgresql-rw.prod-postgresql:5432/teleport_audit_event?pool_max_conns=5&pool_min_conns=1&pool_max_conn_lifetime=1h&pool_max_conn_idle_time=15m" ]
       auth_service:
         enabled: "true"
         authentication:
-          default_session_ttl: 30h # Teleport's hard limit for SSO logins
+          # Trap: 30h is Teleport's maximum certificate lifetime.
+          # Source: https://github.com/gravitational/teleport/blob/master/api/defaults/defaults.go
+          default_session_ttl: 30h
         client_idle_timeout: 6h
         client_idle_timeout_message: "Connection closed after 6 hours without activity"
         session_recording_config:
           mode: "off"
-  # Service backing the proxy — since Traefik does passthrough, not a k8s Ingress,
-  # this MUST be ClusterIP (or NodePort). Default is LoadBalancer, which would
-  # try to provision another external IP via MetalLB — you don't want that here.
+  # Trap: the chart defaults to LoadBalancer, which would take another MetalLB IP.
+  # Source: https://goteleport.com/docs/reference/helm-reference/teleport-cluster/
   service:
     type: ClusterIP
   ingress:

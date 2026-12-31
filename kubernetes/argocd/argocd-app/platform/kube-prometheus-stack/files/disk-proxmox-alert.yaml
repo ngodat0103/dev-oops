@@ -1,13 +1,8 @@
 groups:
-# ============================================================
-# CRITICAL — data-loss or imminent failure
-# ============================================================
 - name: smart_disk_critical
   interval: 10m
   rules:
 
-  # Any pre-fail SMART attribute has crossed the manufacturer threshold.
-  # This is the disk itself telling you it's failing.
   - alert: SmartAttributeBelowThreshold
     expr: |
       (
@@ -67,17 +62,6 @@ groups:
     annotations:
       summary: "Offline-uncorrectable sectors on {{ $labels.disk }} ({{ $value }})"
 
-  # Todo False Positive: Unstable, will check later
-  # - alert: SmartReportedUncorrectable
-  #   expr: smartmon_reported_uncorrect_raw_value > 0
-  #   for: 10m
-  #   labels:
-  #     severity: critical
-  #   annotations:
-  #     summary: "Reported uncorrectable errors on {{ $labels.disk }} ({{ $value }})"
-  #     description: "The drive gave up on {{ $value }} read/write attempts. Data corruption risk."
-
-  # --- NVMe-specific ---
   - alert: NvmeCriticalWarning
     expr: smartmon_critical_warning > 0
     for: 10m
@@ -112,8 +96,6 @@ groups:
     annotations:
       summary: "NVMe wear at {{ $value }}% on {{ $labels.disk }}"
 
-  # --- Temperature: critical thresholds ---
-  # HDD: >=65°C is well into damage territory
   - alert: HddTemperatureCritical
     expr: smartmon_temperature_current{type="sat"} >= 65
     for: 10m
@@ -122,7 +104,6 @@ groups:
     annotations:
       summary: "HDD {{ $labels.disk }} at {{ $value }}°C"
 
-  # NVMe: >=80°C is where most consumer drives start throttling and firmware may set critical_warning
   - alert: NvmeTemperatureCritical
     expr: smartmon_temperature{type="nvme"} >= 80
     for: 10m
@@ -131,7 +112,6 @@ groups:
     annotations:
       summary: "NVMe {{ $labels.disk }} at {{ $value }}°C"
 
-  # --- Filesystem: out of space ---
   - alert: FilesystemCriticallyFull
     expr: |
       100 - (
@@ -146,9 +126,6 @@ groups:
       summary: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} at {{ $value | printf \"%.1f\" }}%"
       description: "Free up space or expand the volume — writes will start failing."
 
-# ============================================================
-# WARNING — degrading, environmental, capacity, or exporter issues
-# ============================================================
 - name: smart_disk_warning
   interval: 10m
   rules:
@@ -196,7 +173,6 @@ groups:
       summary: "{{ $value }} new unsafe shutdowns on {{ $labels.disk }} in 24h"
       description: "Check power / UPS / clean shutdown path."
 
-  # --- Temperature: warning at 60°C (unified for HDD + NVMe) ---
   - alert: HddTemperatureHigh
     expr: smartmon_temperature_current{type="sat"} >= 60
     for: 10m
@@ -215,7 +191,6 @@ groups:
       summary: "NVMe {{ $labels.disk }} at {{ $value }}°C"
       description: "Warm but not throttling yet. Check heatsink / airflow."
 
-  # --- Filesystem: capacity warning at 90% ---
   - alert: FilesystemHighUsage
     expr: |
       100 - (
@@ -230,8 +205,6 @@ groups:
       summary: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} at {{ $value | printf \"%.1f\" }}%"
       description: "Plan cleanup or expansion before it hits 95%."
 
-  # --- Exporter health ---
-  # smartmon.timer is on a schedule; if it stops updating, metrics go stale silently.
   - alert: SmartCollectorStale
     expr: time() - smartmon_smartctl_run > 3600
     for: 30m

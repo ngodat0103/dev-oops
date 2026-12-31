@@ -38,7 +38,7 @@
        PUID: "1011"
        PGID: "1000"
        AGENTDVR_WEBUI_PORT: "8090" 
-       TZ: Asia/Ho_Chi_Minh # This sourcecode in container only work with ENV
+       TZ: Asia/Ho_Chi_Minh
       volumes:
       - "{{home_dir}}:/home/agentdvr/AgentDVR/Media"
       - "{{home_dir}}/Commands:/home/agentdvr/AgentDVR/Commands"

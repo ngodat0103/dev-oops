@@ -5,4 +5,4 @@ description: "Nothing here"
 type: application
 
 version: "0.0.0"
-appVersion: "v3.3.3" # ArgoCD apps
+appVersion: "v3.3.3"

@@ -1,4 +1,4 @@
-# https://artifacthub.io/packages/helm/crowdsec/crowdsec/0.24.3?modal=values
+# Reference: https://artifacthub.io/packages/helm/crowdsec/crowdsec/0.24.3?modal=values
 crowdsec:
   agent:
     enabled: false
@@ -31,7 +31,6 @@ crowdsec:
           - crowdsecurity/base-config
           - crowdsecurity/vpatch-*
           - crowdsecurity/generic-*
-        # BYPASS ALL NEXTCLOUD API ROUTING
         pre_eval:
           - filter: req.Host == "nextcloud.datrollout.dev" && (req.URL.Path startsWith "/remote.php/" || req.URL.Path startsWith "/ocs/" || req.URL.Path startsWith "/index.php/")
             apply:

@@ -2,14 +2,6 @@
 enabled = true
 host = smtp.gmail.com:587
 user =  {{smtp_username}}
-# If the password contains # or ; you have to wrap it with triple quotes. Ex """#password;"""
+# Trap: a password containing # or ; must be wrapped in triple quotes.
+# Source: https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/
 password = {{smtp_password}}
-;cert_file =
-;key_file =
-;skip_verify = false
-;from_address = admin@grafana.localhost
-;from_name = Grafana
-# EHLO identity in SMTP dialog (defaults to instance_name)
-;ehlo_identity = dashboard.example.com
-# SMTP startTLS policy (defaults to 'OpportunisticStartTLS')
-;startTLS_policy = NoStartTLS

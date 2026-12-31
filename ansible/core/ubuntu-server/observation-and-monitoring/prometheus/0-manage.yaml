@@ -40,7 +40,6 @@
       state: started
       restart_policy: always
       healthcheck:
-       # wget -O-  http://192.168.30.4:9090/-/healthy
        test: ['CMD','wget','-O-','http://127.0.0.1:9090/-/healthy']
        retries: 3
       user: "{{uid}}"

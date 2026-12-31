@@ -1,17 +1,10 @@
 groups:
-# ------------------------------------------------------------------
-# Scope: job="proxmox-node-exporter", instance="proxmox-server", nodename="pve-master"
-# nodename only exists on node_uname_info, so every rule joins it in via
-#   * on(instance) group_left(nodename) node_uname_info{...}
-# ------------------------------------------------------------------
 
-# Temperature: ALLOWLIST trusted chips only.
-# The Huananzhi X99 Super I/O (platform_nct6775_*) exposes unconnected thermistor
-# inputs with garbage values (temp4/temp5 ~105C, temp2 -125C, temp9 0C), so it is
-# deliberately excluded. Real sensors: coretemp (CPU, 1 chip per socket) + NVMe.
+# Trap: unconnected inputs on the nct6775 chip report values such as 105C or -125C,
+# so allow only the coretemp and NVMe chips.
+# Source: https://docs.kernel.org/hwmon/nct6775.html
 - name: pve-master.temperature
   rules:
-  # ---------------- CPU (coretemp, Tjmax/crit = 100C) ----------------
   - alert: PveMasterCpuTemperatureWarning
     expr: |
       max by (instance, chip) (
@@ -42,7 +35,6 @@ groups:
       summary: "pve-master CPU {{ $labels.chip }} is critically hot"
       description: "Hottest core/package on {{ $labels.chip }} is {{ $value | printf \"%.1f\" }}°C (> 90°C, Tjmax 100°C) on {{ $labels.nodename }}. Thermal throttling imminent."
 
-  # ---------------- NVMe (crit ~85C) ----------------
   - alert: PveMasterNvmeTemperatureWarning
     expr: |
       max by (instance, chip) (

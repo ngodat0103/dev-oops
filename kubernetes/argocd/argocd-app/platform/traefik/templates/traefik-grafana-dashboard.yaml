@@ -6,7 +6,7 @@ metadata:
     grafana_dashboard: "1"
   annotations:
     grafana_folder: home-lab
-## Download from https://grafana.com/grafana/dashboards/17347-traefik-official-kubernetes-dashboard/
+# Reference: https://grafana.com/grafana/dashboards/17347-traefik-official-kubernetes-dashboard/
 data:
   dashboard.json: |-
 {{- .Files.Get "files/dashboard.json" | nindent 4 }}

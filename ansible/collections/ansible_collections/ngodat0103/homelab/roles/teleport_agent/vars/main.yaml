@@ -3,5 +3,4 @@ teleport_agent_config: /etc/teleport.yaml
 teleport_agent_keyring: /etc/apt/keyrings/teleport-archive-keyring.asc
 teleport_agent_target: "{{ teleport_agent_version | default(teleport_agent_ping.json.server_version, true) }}"
 teleport_agent_target_major: "{{ teleport_agent_target.split('.')[0] }}"
-# Empty when the package is not installed.
 teleport_agent_installed: "{{ (ansible_facts.packages['teleport'] | default([{'version': ''}]))[0].version }}"

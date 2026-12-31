@@ -1,5 +1,4 @@
 ---
-# Brings every agent to the version the cluster runs, and joins new servers. See ../readme.md.
 - name: Install, join or upgrade Teleport agents
   hosts: teleport_agents
   become: true

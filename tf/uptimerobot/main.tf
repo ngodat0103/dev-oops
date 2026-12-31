@@ -1,16 +1,8 @@
 locals {
   web_tag               = ["production", "web"]
 }
-# import {
-#   to = module.monitors_default.uptimerobot_monitor.default_monitor["vaultwarden"]
-#   id = "800604169"
-# }
-# import {
-#   to = module.monitors_default.uptimerobot_monitor.default_monitor["nextcloud"]
-#   id = "800604827"
-# }
 module "monitors_default" {
-  #human browserable: https://github.com/ngodat0103/terraform-module/tree/d1dd648524d9c4f492c09ac021742654f4184f11
+  # Reference: https://github.com/ngodat0103/terraform-module/tree/d1dd648524d9c4f492c09ac021742654f4184f11
   source              = "git::https://github.com/ngodat0103/terraform-module.git//uptimerobot/monitor?ref=d1dd648524d9c4f492c09ac021742654f4184f11"
   uptimerobot_api_key = var.uptimerobot_api_key
   monitors = {

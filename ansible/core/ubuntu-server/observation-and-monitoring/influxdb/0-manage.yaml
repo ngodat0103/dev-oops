@@ -1,9 +1,8 @@
-#Docs: 
 - name: Manage Influxdb
   hosts: ubuntu-server
   become: yes
   vars:
-   influx_uid: 1500  #default influx container use this id
+   influx_uid: 1500
    influx_data_container_path: /var/lib/influxdb2
    influx_config_container_path: /etc/influxdb2
   tasks:

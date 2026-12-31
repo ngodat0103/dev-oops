@@ -2,9 +2,9 @@
   hosts: ubuntu-server
   become: yes
   vars:
-   lan_ip: "192.168.1.2/32"          # the only allowed source
-   docker_subnet: "192.168.30.0/24"  # user-defined bridge subnet (runtime-network)
-   lan_iface: "{{ ansible_default_ipv4.interface }}"  # or set explicitly: "eno1" / "eth0"
+   lan_ip: "192.168.1.2/32"
+   docker_subnet: "192.168.30.0/24"
+   lan_iface: "{{ ansible_default_ipv4.interface }}"
    kafka_lxc_ip: "192.168.1.120"
    loki_container_ip: "192.168.30.21"
   tasks:
@@ -23,7 +23,9 @@
       jump: ACCEPT
       state: present
       action: insert
-      rule_num: 1   # run before Docker’s own jumps
+      # Trap: only DOCKER-USER rules run before Docker's own chains.
+      # Source: https://docs.docker.com/engine/network/firewall-iptables/
+      rule_num: 1
   - name: Allow Kafka (using Proxmox ip due to Nat) push log to Loki container
     ansible.builtin.iptables:
       table: filter
@@ -64,33 +66,3 @@
       state: present
   - name: Handler to save iptables rules
     ansible.builtin.command: netfilter-persistent save
-  
-  
-  
-  
-  
-  # Old setting, will setup later
-  # - name: Deny all traffic except my ip to access the virtual network created by OpenVPN in my local network
-  #   ansible.builtin.iptables:
-  #     chain: INPUT
-  #     source: "!192.168.1.2"
-  #     destination: 10.8.0.0/24
-  #     jump: DROP
-  #     state: absent
-  # Because the Nat in OpenVPN hides the ip of the clients in my network, 
-  # #so I don't know who is using my network, so I need to disable it to make vpn site to site work expectedly
-  # - name: Make sure disable Nat in OpenVPN
-  #   ansible.builtin.iptables:
-  #     table: nat
-  #     chain: POSTROUTING
-  #     jump: MASQUERADE
-  #     out_interface: tun0
-  #     state: absent
-  # - name: Manually allow traffic from the my vpn profile created by OpenVPN to access external network using MASQUERADE
-  #   ansible.builtin.iptables:
-  #     state: absent
-  #     chain: POSTROUTING
-  #     table: nat
-  #     source: 10.8.0.2/32
-  #     out_interface: enx000ec6c36eb3
-  #     jump: MASQUERADE 

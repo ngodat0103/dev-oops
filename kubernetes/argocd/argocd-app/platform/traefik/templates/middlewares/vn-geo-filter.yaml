@@ -13,7 +13,7 @@ spec:
       logAllowedRequests: false
       logApiRequests: false
       api: "https://get.geojs.io/v1/ip/country/{ip}"
-      apiTimeoutMs: 750 # optional
+      apiTimeoutMs: 750
       cacheSize: 100
       forceMonthlyUpdate: true
       allowUnknownCountries: false
@@ -39,7 +39,6 @@ spec:
       - "104.24.0.0/14"
       - "172.64.0.0/13"
       - "131.0.72.0/22"
-      # --- UptimeRobot / Monitoring Nodes ---
       - "3.12.251.153/32"
       - "3.20.63.178/32"
       - "3.77.67.4/32"

@@ -8,7 +8,6 @@ get_vms_by_tag() {
     | jq -r ".[] | select(.tags != null and (.tags | contains(\"$tag\"))) | .vmid"
 }
 
-# Get VM IDs for workers and masters
 WORKERS=$(get_vms_by_tag "Kubernetes-workers")
 MASTERS=$(get_vms_by_tag "Kubernetes-masters")
 
@@ -21,7 +20,6 @@ shutdown_vms() {
     echo "🔻 Shutting down VM $vmid ..."
     qm shutdown "$vmid" --timeout 300 &
   done
-  # Wait until all are stopped
   for vmid in $vms; do
     echo "⏳ Waiting for VM $vmid to stop..."
     while qm status "$vmid" | grep -q "status: running"; do

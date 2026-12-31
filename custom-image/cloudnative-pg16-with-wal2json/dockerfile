@@ -1,6 +1,4 @@
-# Pin by digest, not just tag, for reproducibility — check
-# https://github.com/cloudnative-pg/postgresql/pkgs/container/postgresql
-# for the current digest matching your major.minor
+# Reference: https://github.com/cloudnative-pg/postgresql/pkgs/container/postgresql
 ARG CNPG_BASE_IMAGE=ghcr.io/cloudnative-pg/postgresql:16.14
 FROM ${CNPG_BASE_IMAGE}
 LABEL org.opencontainers.image.source="https://github.com/ngodat0103/dev-oops"

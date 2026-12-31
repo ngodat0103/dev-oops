@@ -1,5 +1,4 @@
 {{- range $key, $val := .Values.cnpgDatabases }}
-{{- /* Ensure $val is at least an empty dict to avoid nil pointer issues */ -}}
 {{- $db := $val | default dict }}
 apiVersion: postgresql.cnpg.io/v1
 kind: Database

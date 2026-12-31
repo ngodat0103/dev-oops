@@ -27,7 +27,7 @@ spec:
   storageClassName: ""
   hostPath:
     path: /var/nextcloud-data
-    type: DirectoryOrCreate # Creates the directory on the host if it doesn't exist
+    type: DirectoryOrCreate
   nodeAffinity:
     required:
       nodeSelectorTerms:
@@ -35,4 +35,4 @@ spec:
         - key: kubernetes.io/hostname
           operator: In
           values:
-          - worker-nodes-1 # Forces pods using this PV to be scheduled on this specific node
+          - worker-nodes-1

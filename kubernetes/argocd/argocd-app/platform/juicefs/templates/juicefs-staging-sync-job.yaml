@@ -5,7 +5,7 @@ metadata:
 spec:
   schedule: "0 1 * * 6,0"
   timeZone: "Asia/Ho_Chi_Minh"
-  concurrencyPolicy: Forbid #
+  concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
   jobTemplate:

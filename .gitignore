@@ -1,42 +1,30 @@
 **/terraform-module
 
 
-# OSX leaves these everywhere on SMB shares
 ._*
 
-# OSX trash
 .DS_Store
 *secrets.yaml
 *secret.yaml
-# Python
 *.pyc
 
-# Emacs save files
 *~
 \#*\#
 .\#*
 
-# Vim-related files
 [._]*.s[a-w][a-z]
 [._]s[a-w][a-z]
 *.un~
 Session.vim
 .netrwhist
 .scannerwork
-# IntelliJ IDEA files:
 .idea/
 
-# Visual Studio Code files:
-### https://raw.github.com/github/gitignore/90f149de451a5433aebd94d02d11b0e28843a1af/Terraform.gitignore
-
-# Local .terraform directories
 **/.terraform/*
 
-# .tfstate files
 *.tfstate
 *.tfstate.*
 
-# Crash log files
 crash.log
 
 test/fixtures/shared/terraform.tfvars
@@ -46,11 +34,9 @@ test/integration/tmp
 
 credentials.json
 
-# File to populate env vars used by Docker test runs
 .envrc
 
 
-# Any test logs
 **/**.log
 *.diff
 *secret.yaml

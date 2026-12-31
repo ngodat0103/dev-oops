@@ -10,7 +10,8 @@ spec:
     - websecure
     - web
   routes:
-    # tsh reaches the auth service through the proxy using <hex of cluster name>.teleport.cluster.local
+    # Trap: tsh reaches auth through the proxy with SNI <hex of cluster name>.teleport.cluster.local.
+    # Source: https://github.com/gravitational/teleport/blob/master/api/utils/cluster.go
     - match: HostSNI(`teleport.datrollout.dev`) || HostSNI(`{{ index .Values "teleport-cluster" "clusterName" | printf "%x" }}.teleport.cluster.local`)
       services:
         - name: teleport

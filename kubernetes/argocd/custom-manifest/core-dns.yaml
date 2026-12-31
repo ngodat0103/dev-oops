@@ -4,8 +4,6 @@ metadata:
   name: coredns
   namespace: kube-system
   labels:
-    # IMPORTANT: Change this to match the name of your ArgoCD Application
-    # Keeping your original label, but see my warning below!
     addonmanager.kubernetes.io/mode: EnsureExists
 data:
   Corefile: |

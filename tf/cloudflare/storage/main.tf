@@ -57,7 +57,7 @@ resource "cloudflare_notification_policy" "r2_storage_alert" {
 
   filters = {
     product = ["r2_storage"]
-    limit   = ["107374182400"] # 100 GB in bytes
+    limit   = ["107374182400"]
   }
 }
 

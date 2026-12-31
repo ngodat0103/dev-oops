@@ -1,11 +1,11 @@
-# source: https://github.com/OT-CONTAINER-KIT/redis-operator/blob/v0.24.0/charts/redis/values.yaml
+# Reference: https://github.com/OT-CONTAINER-KIT/redis-operator/blob/v0.24.0/charts/redis/values.yaml
 ---
 redisStandalone:
   name: ""
   image: quay.io/opstree/redis
   tag: v7.0.15
   imagePullPolicy: IfNotPresent
-  imagePullSecrets: [] # - name:  Secret with Registry credentials
+  imagePullSecrets: []
   redisSecret:
     secretName: ""
     secretKey: ""
@@ -17,10 +17,8 @@ redisStandalone:
     limits:
       cpu: 1
       memory: 1Gi
-  ignoreAnnotations: [] # - "redis.opstreelabs.in/ignore"
+  ignoreAnnotations: []
   minReadySeconds: 0
-  # -- Some fields of statefulset are immutable, such as volumeClaimTemplates.
-  # When set to true, the operator will delete the statefulset and recreate it. Default is false.
   recreateStatefulSetOnUpdateInvalid: false
 
 externalConfig:
@@ -32,8 +30,6 @@ externalConfig:
 
 externalService:
   enabled: false
-  # annotations:
-  #   foo: bar
   serviceType: NodePort
   port: 6379
 
@@ -42,10 +38,7 @@ serviceMonitor:
   interval: 30s
   scrapeTimeout: 10s
   namespace: kube-prometheus-stack
-  # -- extraLabels are added to the servicemonitor when enabled set to true
   extraLabels: {}
-    # foo: bar
-    # team: devops
 
 redisExporter:
   enabled: true
@@ -60,8 +53,6 @@ redisExporter:
       cpu: 100m
       memory: 128Mi
   env: []
-    # - name: VAR_NAME
-    #   value: "value1"
   securityContext: {}
 
 storageSpec:
@@ -78,14 +69,6 @@ podSecurityContext:
 securityContext: {}
 
 affinity: {}
-  # nodeAffinity:
-  #   requiredDuringSchedulingIgnoredDuringExecution:
-  #     nodeSelectorTerms:
-  #     - matchExpressions:
-  #       - key: disktype
-  #         operator: In
-  #         values:
-  #         - ssd
 
 tolerations:
 - key: "node.kubernetes.io/not-ready"
@@ -97,5 +80,3 @@ tolerations:
   effect: "NoExecute"
   tolerationSeconds: 30
 env: []
-  # - name: VAR_NAME
-  #   value: "value1"

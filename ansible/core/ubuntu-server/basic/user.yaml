@@ -1,4 +1,3 @@
-## AFter setup this user, root account can't ssh anymore
 - name: "Manage user"
   hosts: "ubuntu-server"
   handlers:

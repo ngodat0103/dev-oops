@@ -1,13 +1,11 @@
 discovery.kubernetes "pod" {
         role = "pod"
-        // Restrict to pods on the same node to reduce resource usage
         selectors {
         role = "pod"
         field = "spec.nodeName=" + coalesce(sys.env("HOSTNAME"), constants.hostname)
         }
 }
 
-// Relabel and filter discovered pods
 discovery.relabel "pod_logs" {
         targets = discovery.kubernetes.pod.targets
 
@@ -38,7 +36,6 @@ discovery.relabel "pod_logs" {
         }
 }
 
-// Tail logs from Kubernetes pods
 loki.source.kubernetes "pod_logs" {
   targets = discovery.relabel.pod_logs.output
   forward_to = [loki.write.default.receiver]
@@ -74,7 +71,6 @@ loki.source.journal "node_journal" {
   relabel_rules = loki.relabel.journal.rules
 }
 
-// Configure Loki endpoint
 loki.write "default" {
         endpoint {
         url = "http://loki.loki:3100/loki/api/v1/push"

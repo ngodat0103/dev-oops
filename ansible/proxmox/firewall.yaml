@@ -1,6 +1,5 @@
 - name: Manage Proxmox firewall
   hosts: proxmox-server
-  # Current nothing yet
   tasks:
    - name: Ensure iptables-persistent is installed
      ansible.builtin.apt:

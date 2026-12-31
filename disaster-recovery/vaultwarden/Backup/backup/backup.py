@@ -18,7 +18,6 @@ from backup_data import backup_vaultwarden_data
 
 logger = setup_logger("backup_worker")
 
-# Use absolute paths based on script location
 SCRIPT_DIR = Path(__file__).parent.resolve()
 BACKUP_DIR = SCRIPT_DIR / "backup"
 
@@ -42,7 +41,6 @@ def check_dependencies() -> bool:
 
     all_checks_passed = True
 
-    # Check 1: Required executables
     logger.info("\nChecking required executables...")
     executables = {
         "pg_dump": "PostgreSQL dump utility (required for database backup)"
@@ -55,7 +53,6 @@ def check_dependencies() -> bool:
             logger.error(f"  [FAIL] {exe:15s} - NOT FOUND ({description})")
             all_checks_passed = False
 
-    # Check 2: Required environment variables
     logger.info("\nChecking required environment variables...")
     required_env_vars = {
         "BACKUP_PASSWORD": "Encryption password for backup",
@@ -74,7 +71,6 @@ def check_dependencies() -> bool:
     for var, description in required_env_vars.items():
         value = os.getenv(var)
         if value:
-            # Mask sensitive values
             if any(x in var.lower() for x in ['password', 'secret', 'key']):
                 display_value = "***" + value[-4:] if len(value) > 4 else "****"
             else:
@@ -84,7 +80,6 @@ def check_dependencies() -> bool:
             logger.error(f"  [FAIL] {var:30s} - NOT SET ({description})")
             all_checks_passed = False
 
-    # Check 3: Data directory access
     logger.info("\nChecking data directory access...")
     vw_data_dir = os.getenv("VAULTWARDEN_DATA_DIR")
     if vw_data_dir:
@@ -99,7 +94,6 @@ def check_dependencies() -> bool:
             logger.error(f"  [FAIL] Vaultwarden data directory not found: {data_path}")
             all_checks_passed = False
 
-    # Check 4: Backup directory writable
     backup_dir = BACKUP_DIR
     logger.info("\nChecking backup directory...")
     try:
@@ -112,7 +106,6 @@ def check_dependencies() -> bool:
         logger.error(f"  [FAIL] Backup directory not writable: {backup_dir} ({e})")
         all_checks_passed = False
 
-    # Check 5: Python packages
     logger.info("\nChecking Python dependencies...")
     packages = ["boto3", "cryptography"]
     for package in packages:
@@ -123,7 +116,6 @@ def check_dependencies() -> bool:
             logger.error(f"  [FAIL] {package:20s} - NOT INSTALLED")
             all_checks_passed = False
 
-    # Summary
     logger.info("\n" + "=" * 70)
     if all_checks_passed:
         logger.info("ALL DEPENDENCY CHECKS PASSED")
@@ -167,13 +159,11 @@ def list_backup_files(s3_client) -> list:
         if 'Contents' not in response:
             return []
 
-        # Filter for encrypted backup files and sort by last modified date
         backup_files = [
             obj for obj in response['Contents']
             if obj['Key'].startswith('vaultwarden-backup-') and obj['Key'].endswith('.tar.gz.enc')
         ]
 
-        # Sort by LastModified (oldest first)
         backup_files.sort(key=lambda x: x['LastModified'])
 
         return backup_files
@@ -195,7 +185,6 @@ def delete_old_backups(s3_client):
     total_backups = len(backup_files)
     logger.info(f"Found {total_backups} backup(s) in S3 bucket.")
 
-    # Calculate how many to delete
     backups_to_delete = total_backups - MAX_BACKUPS_TO_KEEP
 
     if backups_to_delete <= 0:
@@ -204,7 +193,6 @@ def delete_old_backups(s3_client):
 
     logger.info(f"Deleting {backups_to_delete} old backup(s)...")
 
-    # Delete oldest backups
     for i in range(backups_to_delete):
         backup_key = backup_files[i]['Key']
         try:
@@ -222,7 +210,6 @@ def main() -> int:
     backup_successful = False
 
     try:
-        # Check all dependencies first
         if not check_dependencies():
             logger.critical("Dependency checks failed. Cannot proceed with backup.")
             return 1
@@ -231,12 +218,10 @@ def main() -> int:
         logger.info("STARTING BACKUP PROCESS")
         logger.info("=" * 70 + "\n")
 
-        # Phase 1: Backup database
         logger.info("PHASE 1: Backing up PostgreSQL database...")
         backup_postgres()
         logger.info("Database backup completed\n")
 
-        # Phase 2: Backup data directory
         logger.info("PHASE 2: Backing up Vaultwarden data directory...")
         backup_vaultwarden_data()
         logger.info("Data directory backup completed\n")
@@ -245,7 +230,6 @@ def main() -> int:
         tar_path = SCRIPT_DIR / f"vaultwarden-backup-{timestamp}.tar.gz"
         encrypted_path = SCRIPT_DIR / f"vaultwarden-backup-{timestamp}.tar.gz.enc"
 
-        # Phase 3: Compress
         logger.info("PHASE 3: Compressing backup archive...")
         logger.info(f"Creating: {tar_path.name}")
         with tarfile.open(tar_path, "w:gz") as tar:
@@ -262,7 +246,6 @@ def main() -> int:
         tar_size_mb = tar_path.stat().st_size / (1024 * 1024)
         logger.info(f"Compression completed ({tar_size_mb:.2f} MB)\n")
 
-        # Phase 4: Encrypt
         logger.info("PHASE 4: Encrypting backup archive...")
         salt = os.urandom(16)
         key = derive_key(BACKUP_PASSWORD, salt)
@@ -277,15 +260,12 @@ def main() -> int:
         enc_size_mb = encrypted_path.stat().st_size / (1024 * 1024)
         logger.info(f"Encryption completed ({enc_size_mb:.2f} MB)\n")
 
-        # Phase 5: Upload to S3
         logger.info("PHASE 5: Uploading to S3...")
         upload_to_s3(encrypted_path, encrypted_path.name)
         logger.info("Upload completed\n")
 
-        # Mark backup as successful
         backup_successful = True
 
-        # Phase 6: Cleanup old backups (only if backup was successful)
         logger.info("PHASE 6: Cleaning up old backups...")
         s3_client = boto3.client(
             's3',
@@ -312,7 +292,6 @@ def main() -> int:
         return 1
 
     finally:
-        # Cleanup temporary files
         logger.info("Cleaning up local files...")
         for path in [tar_path, encrypted_path]:
             if path and path.exists():

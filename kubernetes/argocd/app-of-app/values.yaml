@@ -23,7 +23,7 @@ alloy:
 pgadmin4:
   enabled: true
 harbor:
-  enabled: false ## unstable
+  enabled: false
 sonarqube:
   enabled: true
 juicefs:

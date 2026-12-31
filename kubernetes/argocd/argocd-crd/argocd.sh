@@ -1,5 +1,5 @@
 #!/bin/bash
-# https://argo-cd.readthedocs.io/en/stable/getting_started/
+# Reference: https://argo-cd.readthedocs.io/en/stable/getting_started/
 
 set -euo pipefail
 

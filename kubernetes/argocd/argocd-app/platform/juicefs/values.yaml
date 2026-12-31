@@ -1,4 +1,4 @@
-#     # https://artifacthub.io/packages/helm/wener/juicefs-csi-driver/0.32.0?modal=values
+# Reference: https://artifacthub.io/packages/helm/wener/juicefs-csi-driver/0.32.0?modal=values
 juicefs-csi-driver:
   controller:
     replicas: 1
@@ -83,6 +83,6 @@ secrets:
     bucket: "https://4c8ad4e9fa8213af3fd284bb97b68b5e.r2.cloudflarestorage.com/juicefs-prod"
     accessKey: ""
     secretKey: ""
-    # https://github.com/juicedata/juicefs/pull/4219/changes
-    # https://github.com/juicedata/juicefs/issues/4206
+    # Reference: https://github.com/juicedata/juicefs/pull/4219/changes
+    # Reference: https://github.com/juicedata/juicefs/issues/4206
     envs: '{"JFS_MOUNT_TIMEOUT": 300}'

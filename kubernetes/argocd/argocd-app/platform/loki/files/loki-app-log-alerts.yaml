@@ -1,11 +1,6 @@
 groups:
-# ---------------------------------------------------------------------
-# PostgreSQL (CNPG)
-# ---------------------------------------------------------------------
 - name: postgresql-log-alerts
   rules:
-  # CNPG wraps raw postgres log lines in JSON with a nested `record` object.
-  # `| json` flattens nested keys with underscores: record_error_severity, etc.
   - alert: PostgresErrorLogs
     expr: |
       sum(count_over_time(
@@ -54,9 +49,6 @@ groups:
       summary: "Replication problem on {{ $labels.pod }}"
       description: "Postgres logs indicate a replication stream issue on {{ $labels.pod }}."
 
-# ---------------------------------------------------------------------
-# Vaultwarden
-# ---------------------------------------------------------------------
 - name: vaultwarden-log-alerts
   rules:
   - alert: VaultwardenErrors
@@ -104,12 +96,8 @@ groups:
       summary: "Vaultwarden process panicked on {{ $labels.pod }}"
       description: "Rust panic detected — the container likely restarted or is in a bad state."
 
-# ---------------------------------------------------------------------
-# Nextcloud
-# ---------------------------------------------------------------------
 - name: nextcloud-log-alerts
   rules:
-  # Default nextcloud.log is JSON with numeric `level`: 0=debug 1=info 2=warning 3=error 4=fatal
   - alert: NextcloudErrors
     expr: |
       sum(count_over_time(
@@ -160,9 +148,6 @@ groups:
       summary: "Repeated failed logins on Nextcloud"
       description: "More than 10 failed login attempts in 5m on {{ $labels.pod }}."
 
-# ---------------------------------------------------------------------
-# Jellyfin
-# ---------------------------------------------------------------------
 - name: jellyfin-log-alerts
   rules:
   - alert: JellyfinErrors

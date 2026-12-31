@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/refs/heads/main/postgresql.cnpg.io/cluster_v1.json
 
-# https://cloudnative-pg.io/docs/1.30/cloudnative-pg.v1#cluster
+# Reference: https://cloudnative-pg.io/docs/1.30/cloudnative-pg.v1#cluster
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
@@ -11,23 +11,23 @@ spec:
   imageName: ghcr.io/ngodat0103/dev-oops/cnpg-postgresql-wal2json:16.14
   postgresql:
     parameters:
-      shared_buffers: "256MB" # 25% of 1Gi limit
-      effective_cache_size: "640MB" # ~60% — conservative given tight limit
-      work_mem: "4MB" # lowered — 200 conns × work_mem was the real risk
+      shared_buffers: "256MB"
+      effective_cache_size: "640MB"
+      # Trap: every sort or hash of every session can use this much, and hashes use it times
+      # hash_mem_multiplier, so raising it or max_connections can exceed the 1Gi limit.
+      # Source: https://www.postgresql.org/docs/16/runtime-config-resource.html
+      work_mem: "4MB"
       maintenance_work_mem: "64MB"
-      hash_mem_multiplier: "2.0" # kept, but base work_mem now smaller so peak is bounded
+      hash_mem_multiplier: "2.0"
 
-      # ---------- Connections ----------
-      max_connections: "100" # 200 was oversized for homelab; pooler still fans in fine
+      max_connections: "100"
       superuser_reserved_connections: "3"
 
-      # ---------- Parallelism
       max_worker_processes: "4"
       max_parallel_workers: "2"
       max_parallel_workers_per_gather: "1"
       max_parallel_maintenance_workers: "1"
 
-      # ---------- WAL & checkpoints
       wal_level: logical
       wal_buffers: "16MB"
       min_wal_size: "512MB"
@@ -35,25 +35,21 @@ spec:
       checkpoint_completion_target: "0.9"
       checkpoint_timeout: "15min"
       max_replication_slots: "10"
-      # ---------- Autovacuum ----------
       autovacuum: "on"
       autovacuum_max_workers: "2"
       autovacuum_naptime: "20s"
       autovacuum_vacuum_scale_factor: "0.05"
       autovacuum_analyze_scale_factor: "0.02"
       autovacuum_vacuum_cost_limit: "1000"
-      # ---------- Logging / observability (unchanged) ----------
       log_min_duration_statement: "1000"
       log_checkpoints: "on"
       log_lock_waits: "on"
       log_temp_files: "0"
       log_autovacuum_min_duration: "1000"
-      # ---------- Misc safety ----------
       statement_timeout: "0"
       idle_in_transaction_session_timeout: "300000"
       lock_timeout: "30s"
       jit: "off"
-      # ---------- Stats ----------
       track_io_timing: "on"
       track_functions: "pl"
       pg_stat_statements.track: "all"

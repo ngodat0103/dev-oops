@@ -26,7 +26,6 @@ print_usage() {
     echo "  $0 ~/.vaultwarden_backup.env # Use .env in home directory"
 }
 
-# Parse arguments
 if [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
     print_usage
     exit 0
@@ -42,10 +41,8 @@ fi
 print_info "Using .env file: $ENV_FILE"
 print_info "Starting Vaultwarden backup..."
 
-# Extract LOCAL_VAULTWARDEN_DATA_DIR from .env file
 LOCAL_VAULTWARDEN_DATA_DIR=$(grep -E "^LOCAL_VAULTWARDEN_DATA_DIR=" "$ENV_FILE" | cut -d '=' -f 2- | sed 's/^["'\'']//' | sed 's/["'\'']$//')
 
-# Use default if not found in .env
 if [ -z "$LOCAL_VAULTWARDEN_DATA_DIR" ]; then
     print_error "LOCAL_VAULTWARDEN_DATA_DIR not found in $ENV_FILE"
     print_info "Using default: /var/backups/vaultwarden/data"
@@ -54,10 +51,8 @@ fi
 
 print_info "Data directory: $LOCAL_VAULTWARDEN_DATA_DIR"
 
-# Create directory if it doesn't exist
 mkdir -p "$LOCAL_VAULTWARDEN_DATA_DIR"
 
-# Run backup
 docker run --rm \
   --network host \
   --env-file "$ENV_FILE" \

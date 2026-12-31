@@ -25,9 +25,8 @@
       mode: "0755"
   - name: Ensure node_exporter is running
     ansible.builtin.include_role:
-      # https://galaxy.ansible.com/ui/repo/published/prometheus/prometheus/content/role/node_exporter/?version=0.27.1
-      # ansible-galaxy-collection install prometheus.prometheus:0.27.1
-      # https://github.com/prometheus-community/ansible/tree/0.27.0/roles/node_exporter
+      # Reference: https://galaxy.ansible.com/ui/repo/published/prometheus/prometheus/content/role/node_exporter/?version=0.27.1
+      # Reference: https://github.com/prometheus-community/ansible/tree/0.27.0/roles/node_exporter
       name: prometheus.prometheus.node_exporter
   - name: Run install.sh (idempotent if systemd timer already present)
     ansible.builtin.shell: |

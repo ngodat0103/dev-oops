@@ -1,4 +1,5 @@
-# To fix error Aug 23 22:44:52 pve-master kernel: pcieport 0000:80:02.0: AER: Correctable error message received from 0000:81:00.0 
+# Trap: with ASPM on, the NVMe drive floods the kernel log with PCIe AER errors.
+# Source: ansible/proxmox/TROUBLESHOOTING.md
 
 - name: Disable PCIe ASPM in GRUB
   hosts: "proxmox-server"

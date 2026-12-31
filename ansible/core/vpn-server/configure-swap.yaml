@@ -2,7 +2,7 @@
   hosts: vpn-server
   vars:
     swap_file_path: /swapfile
-    swap_size_mb: 5120        # 5GB
+    swap_size_mb: 5120
     swappiness_value: 10
   tasks:
     - name: Check current swap status

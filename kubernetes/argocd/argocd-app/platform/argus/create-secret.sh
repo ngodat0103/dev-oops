@@ -11,7 +11,6 @@ read -rp  "Path to GitHub App private key .pem: " GITHUB_APP_PRIVATE_KEY_PATH
 
 POSTGRES_USER="${POSTGRES_USER:-argus}"
 
-# Env secret, consumed via envFrom. GITHUB_APP_SECRET binds to github.app.secret.
 kubectl create secret generic argus-secrets \
   --namespace "$NAMESPACE" \
   --from-literal=DEEPSEEK_API_KEY="$DEEPSEEK_API_KEY" \
@@ -22,9 +21,8 @@ kubectl create secret generic argus-secrets \
   --save-config \
   --dry-run=client -o yaml | kubectl apply -f -
 
-# File secret holding the GitHub App private key. Mounted as a file by the
-# Deployment at github.app.private-key-path (default /etc/argus/github/private-key.pem).
-# The key name here MUST match .Values.github.app.privateKeySecret.key.
+# Trap: the file key must match github.app.privateKeySecret.key.
+# Source: kubernetes/argocd/argocd-app/platform/argus/values.yaml
 kubectl create secret generic argus-github-app \
   --namespace "$NAMESPACE" \
   --from-file=private-key.pem="$GITHUB_APP_PRIVATE_KEY_PATH" \

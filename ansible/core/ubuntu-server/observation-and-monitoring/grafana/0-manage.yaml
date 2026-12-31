@@ -1,5 +1,3 @@
-# Version grafana collection: 5.6
-
 - name: Manage Grafana
   hosts: ubuntu-server
   become: yes
@@ -46,7 +44,7 @@
        httpHeaderName1: Authorization
       secureJsonData:
        httpHeaderValue1: "Token {{influxdb_api_token}}"
-      database: proxmox # Need to create database in influxdb first using: influxdb3 create database pve-master
+      database: proxmox
     - name: "{{prometheus_datasource_name}}"
       type: prometheus
       url: http://192.168.30.4:9090
@@ -56,7 +54,7 @@
       url: http://192.168.30.21:3100
       basicAuth: false
    grafana_dashboards:
-       # https://grafana.com/grafana/dashboards/10048-proxmox/
+       # Reference: https://grafana.com/grafana/dashboards/10048-proxmox/
     - dashboard_id: 10048
       revision_id: 4
       datasource: "{{influxdb_datasource_name}}"
@@ -73,7 +71,7 @@
       revision_id: 1
       datasource: "{{prometheus_datasource_name}}"
   roles:
-   - name: grafana.grafana.grafana #5.6.0
+   - name: grafana.grafana.grafana
   tasks:
    - name: Configure smtp
      tags: configure-email

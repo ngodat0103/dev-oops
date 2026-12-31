@@ -72,7 +72,6 @@ def check_dependencies(mode: str = "local") -> bool:
     
     all_checks_passed = True
     
-    # Check 1: Required executables
     log_subsection("Required Executables")
     
     if mode == "local":
@@ -82,12 +81,11 @@ def check_dependencies(mode: str = "local") -> bool:
             "pg_isready": "PostgreSQL connection check utility",
             "docker": "Docker CLI"
         }
-    else:  # remote mode
+    else:
         executables = {
             "ssh": "SSH client",
             "scp": "Secure copy client (usually comes with SSH)",
         }
-        # pg_restore can be local or remote - we'll check remote later
     
     for exe, description in executables.items():
         if shutil.which(exe):
@@ -102,7 +100,6 @@ def check_dependencies(mode: str = "local") -> bool:
                 log_hint("Install from: https://docs.docker.com/engine/install/")
             all_checks_passed = False
     
-    # Check 2: Required environment variables
     log_subsection("Environment Variables")
     
     required_env_vars = {
@@ -117,7 +114,7 @@ def check_dependencies(mode: str = "local") -> bool:
             "VAULTWARDEN_DB_USERNAME": "PostgreSQL username",
             "VAULTWARDEN_DB_PASSWORD": "PostgreSQL password",
         })
-    else:  # remote mode
+    else:
         required_env_vars.update({
             "SSH_HOST": "Remote server hostname/IP",
             "SSH_USER": "SSH username",
@@ -127,9 +124,7 @@ def check_dependencies(mode: str = "local") -> bool:
             "VAULTWARDEN_DB_USERNAME": "PostgreSQL username",
             "VAULTWARDEN_DB_PASSWORD": "PostgreSQL password",
         })
-        # SSH_KEY_PATH or SSH_PASSWORD required (check later)
     
-    # S3 vars are optional (can use local file)
     optional_env_vars = {
         "S3_BUCKET": "S3 bucket name",
         "S3_ENDPOINT": "S3 endpoint URL",
@@ -141,7 +136,6 @@ def check_dependencies(mode: str = "local") -> bool:
     for var, description in required_env_vars.items():
         value = os.getenv(var)
         if value:
-            # Mask sensitive values
             if any(x in var.lower() for x in ['password', 'secret', 'key']):
                 display_value = "***" + value[-4:] if len(value) > 4 else "****"
             else:
@@ -152,7 +146,6 @@ def check_dependencies(mode: str = "local") -> bool:
             log_hint(f"Set {var} in your .env file or environment")
             all_checks_passed = False
     
-    # Special check for SSH authentication in remote mode
     if mode == "remote":
         ssh_key = os.getenv("SSH_KEY_PATH")
         ssh_pass = os.getenv("SSH_PASSWORD")
@@ -188,7 +181,6 @@ def check_dependencies(mode: str = "local") -> bool:
         logger.info("    ℹ️  S3 download unavailable. Ensure backup file exists locally.")
         log_hint("Provide local file path as argument to script")
     
-    # Check 3: Connectivity (Docker for local, SSH for remote)
     if mode == "local":
         log_subsection("Docker Connectivity")
         try:
@@ -196,7 +188,6 @@ def check_dependencies(mode: str = "local") -> bool:
             client.ping()
             logger.info("  ✅ Docker daemon is accessible")
             
-            # Check for compose file
             if COMPOSE_FILE.exists():
                 logger.info(f"  ✅ Docker Compose file found: {COMPOSE_FILE}")
             else:
@@ -207,7 +198,7 @@ def check_dependencies(mode: str = "local") -> bool:
             log_hint("Check if Docker is running: sudo systemctl status docker")
             log_hint("Or try: sudo systemctl start docker")
             all_checks_passed = False
-    else:  # remote mode
+    else:
         log_subsection("SSH Connectivity")
         if SSH_HOST:
             logger.info(f"  Testing SSH connection to {SSH_USER}@{SSH_HOST}:{SSH_PORT}...")
@@ -224,7 +215,6 @@ def check_dependencies(mode: str = "local") -> bool:
             logger.error(f"  ❌ SSH_HOST not configured")
             all_checks_passed = False
     
-    # Check 4: Restore directory writable
     log_subsection("Local Workspace")
     try:
         RESTORE_TEMP.mkdir(parents=True, exist_ok=True)
@@ -238,7 +228,6 @@ def check_dependencies(mode: str = "local") -> bool:
         log_hint(f"Check permissions: ls -ld {RESTORE_TEMP.parent}")
         all_checks_passed = False
     
-    # Check 5: Python packages
     log_subsection("Python Dependencies")
     packages = ["boto3", "cryptography"]
     if mode == "local":
@@ -253,7 +242,6 @@ def check_dependencies(mode: str = "local") -> bool:
             log_hint(f"Install with: pip install {package}")
             all_checks_passed = False
     
-    # Summary
     logger.info("\n" + "=" * 70)
     if all_checks_passed:
         logger.info("✅ ALL PRE-FLIGHT CHECKS PASSED - Ready to proceed!")
@@ -340,7 +328,7 @@ def scp_to_remote(local_path: Path, remote_path: str) -> bool:
             scp_cmd,
             capture_output=True,
             text=True,
-            timeout=600  # 10 minute timeout for large files
+            timeout=600
         )
         
         if result.returncode != 0:
@@ -401,7 +389,7 @@ class RemoteOrchestrator:
         
         if result.returncode != 0:
             logger.warning(f"  ⚠️  Failed to stop service (may not be running): {service_name}")
-            return True  # Don't fail - service might not be running
+            return True
         
         logger.info(f"  ✅ Service stopped: {service_name}")
         return True
@@ -458,25 +446,21 @@ class RemoteOrchestrator:
         """Restore PostgreSQL database on remote server."""
         logger.info(f"  Restoring remote database from {remote_dump_path}...")
         
-        # Drop and recreate database
         drop_cmd = f"PGPASSWORD='{DB_PASSWORD}' psql -h {DB_HOST} -p {DB_PORT} -U {DB_USER} -d postgres -c 'DROP DATABASE IF EXISTS {DB_NAME};'"
         create_cmd = f"PGPASSWORD='{DB_PASSWORD}' psql -h {DB_HOST} -p {DB_PORT} -U {DB_USER} -d postgres -c 'CREATE DATABASE {DB_NAME} OWNER {DB_USER};'"
         restore_cmd = f"PGPASSWORD='{DB_PASSWORD}' pg_restore -h {DB_HOST} -p {DB_PORT} -U {DB_USER} -d {DB_NAME} --clean --if-exists --no-owner --no-privileges {remote_dump_path}"
         
-        # Drop database
         logger.info("    Dropping existing database...")
         result = run_ssh_command(drop_cmd, timeout=60, check_output=False)
         if result.returncode != 0:
             logger.warning(f"    Drop warning (database may not exist): {result.stderr[:200]}")
         
-        # Create database
         logger.info("    Creating fresh database...")
         result = run_ssh_command(create_cmd, timeout=60)
         if result.returncode != 0:
             logger.error("    ❌ Failed to create database")
             return False
         
-        # Restore
         logger.info("    Running pg_restore (this may take a while)...")
         result = run_ssh_command(restore_cmd, timeout=PGRESTORE_TIMEOUT, check_output=False)
         
@@ -498,18 +482,15 @@ class RemoteOrchestrator:
         logger.info(f"    Source: {remote_data_source}")
         logger.info(f"    Target: {REMOTE_VAULTWARDEN_DATA_DIR}")
         
-        # Backup existing data directory (just in case)
         backup_cmd = f"if [ -d {REMOTE_VAULTWARDEN_DATA_DIR} ]; then sudo mv {REMOTE_VAULTWARDEN_DATA_DIR} {REMOTE_VAULTWARDEN_DATA_DIR}.backup.$(date +%s); fi"
         result = run_ssh_command(backup_cmd, check_output=False)
         
-        # Create parent directory
         parent_dir = str(Path(REMOTE_VAULTWARDEN_DATA_DIR).parent)
         result = run_ssh_command(f"sudo mkdir -p {parent_dir}")
         if result.returncode != 0:
             logger.error("    ❌ Failed to create parent directory")
             return False
         
-        # Copy restored data
         copy_cmd = f"sudo cp -r {remote_data_source} {REMOTE_VAULTWARDEN_DATA_DIR}"
         result = run_ssh_command(copy_cmd, timeout=300)
         if result.returncode != 0:
@@ -723,7 +704,6 @@ def extract_archive(tar_path: Path, extract_to: Path) -> bool:
             try:
                 tar.extractall(path=extract_to, filter=safe_extract_filter)
             except TypeError:
-                # Python < 3.12 fallback
                 safe_members = []
                 for member in tar.getmembers():
                     if safe_extract_filter(member, str(extract_to)) is not None:
@@ -748,8 +728,6 @@ def restore_postgres_database(dump_file: Path) -> bool:
     env = os.environ.copy()
     env["PGPASSWORD"] = DB_PASSWORD
 
-    # First, drop and recreate the database to ensure clean state
-    # We need to connect to 'postgres' database to drop the target database
     drop_cmd = [
         "psql",
         "-h", DB_HOST,
@@ -782,27 +760,21 @@ def restore_postgres_database(dump_file: Path) -> bool:
     ]
 
     try:
-        # Drop existing database
         logger.info("Dropping existing database...")
         result = subprocess.run(drop_cmd, env=env, capture_output=True, text=True, timeout=30)
         if result.returncode != 0:
-            # It's okay if drop fails (database might not exist)
             logger.warning(f"Drop database warning: {result.stderr}")
 
-        # Create fresh database
         logger.info("Creating fresh database...")
         result = subprocess.run(create_cmd, env=env, capture_output=True, text=True, timeout=30)
         if result.returncode != 0:
             logger.error(f"Failed to create database: {result.stderr}")
             return False
 
-        # Restore from dump
         logger.info("Running pg_restore...")
         result = subprocess.run(restore_cmd, env=env, capture_output=True, text=True, timeout=PGRESTORE_TIMEOUT)
 
-        # pg_restore returns warnings as errors sometimes, check for actual failures
         if result.returncode != 0:
-            # Check if it's just warnings
             if "error" in result.stderr.lower():
                 logger.error(f"pg_restore failed: {result.stderr}")
                 return False
@@ -832,15 +804,12 @@ def restore_vaultwarden_data(source_dir: Path) -> bool:
     logger.info(f"Restoring Vaultwarden data to {VAULTWARDEN_DATA_DIR}...")
 
     try:
-        # Ensure parent directory exists
         VAULTWARDEN_DATA_DIR.parent.mkdir(parents=True, exist_ok=True)
 
-        # Clear existing data directory
         if VAULTWARDEN_DATA_DIR.exists():
             logger.info("Clearing existing data directory...")
             shutil.rmtree(VAULTWARDEN_DATA_DIR)
 
-        # Copy restored data
         shutil.copytree(
             src=source_dir,
             dst=VAULTWARDEN_DATA_DIR,
@@ -894,7 +863,6 @@ def main_local(backup_filename: str) -> int:
     docker_orchestrator: DockerOrchestrator | None = None
 
     try:
-        # Check all dependencies first
         if not check_dependencies(mode="local"):
             logger.critical("🚨 Pre-flight checks failed. Cannot proceed with restore.")
             log_hint("Fix all ❌ issues above before retrying")
@@ -925,7 +893,6 @@ def main_local(backup_filename: str) -> int:
             return 1
         logger.info("✅ Extraction successful\n")
 
-        # Verify extracted contents
         logger.info("🔍 Verifying backup contents...")
         dump_file = RESTORE_TEMP / "vaultwarden.dump"
         data_dir = RESTORE_TEMP / "data"
@@ -941,7 +908,6 @@ def main_local(backup_filename: str) -> int:
             logger.error(f"❌ Data directory not found in backup: {data_dir}")
             return 1
         else:
-            # Count files in data directory
             file_count = sum(1 for _ in data_dir.rglob('*') if _.is_file())
             logger.info(f"  ✅ Data directory found ({file_count} files)")
 
@@ -951,28 +917,22 @@ def main_local(backup_filename: str) -> int:
 
         docker_orchestrator = DockerOrchestrator()
 
-        # Stop vaultwarden first (depends on postgres)
         logger.info("🛑 Stopping Vaultwarden container...")
         if not docker_orchestrator.stop_container(CONTAINER_VAULTWARDEN):
             logger.warning("⚠️  Failed to stop Vaultwarden container, continuing anyway...")
         else:
             logger.info("✅ Vaultwarden stopped\n")
 
-        # Keep postgres running for restore, but stop vaultwarden to prevent conflicts
-        # Start postgres if not running
         logger.info("🚀 Ensuring PostgreSQL container is running...")
         if not docker_orchestrator.start_container(CONTAINER_POSTGRES):
-            # Try compose up to create containers if they don't exist
             logger.info("   PostgreSQL container not found, running docker compose up...")
             if not docker_orchestrator.compose_up():
                 logger.error("❌ Failed to start services")
                 return 1
-            # Stop vaultwarden again after compose up
             docker_orchestrator.stop_container(CONTAINER_VAULTWARDEN)
         
         logger.info("✅ PostgreSQL container running\n")
 
-        # Wait for PostgreSQL to be ready
         logger.info("⏳ Waiting for PostgreSQL to be ready...")
         if not docker_orchestrator.wait_for_postgres():
             logger.error("❌ PostgreSQL is not ready for restore")
@@ -1003,11 +963,9 @@ def main_local(backup_filename: str) -> int:
             return 1
         logger.info("✅ Services started\n")
 
-        # Wait a moment for services to stabilize
         logger.info("⏳ Waiting for services to stabilize...")
         time.sleep(3)
 
-        # Verify services are running
         logger.info("🔍 Verifying container status...")
         vw_container = docker_orchestrator.get_container(CONTAINER_VAULTWARDEN)
         pg_container = docker_orchestrator.get_container(CONTAINER_POSTGRES)
@@ -1048,7 +1006,6 @@ def main_local(backup_filename: str) -> int:
         log_hint("Check the full error trace above for details")
         return 1
     finally:
-        # Cleanup temporary files
         logger.info("\n🧹 Cleaning up temporary files...")
         cleanup_temp_files(decrypted_tar_file, RESTORE_TEMP)
 
@@ -1080,7 +1037,6 @@ def main_remote(backup_filename: str) -> int:
     remote_orchestrator: RemoteOrchestrator | None = None
 
     try:
-        # Check all dependencies first
         if not check_dependencies(mode="remote"):
             logger.critical("🚨 Pre-flight checks failed. Cannot proceed with restore.")
             log_hint("Fix all ❌ issues above before retrying")
@@ -1116,7 +1072,6 @@ def main_remote(backup_filename: str) -> int:
             return 1
         logger.info("✅ Extraction successful\n")
 
-        # Verify extracted contents
         logger.info("🔍 Verifying backup contents...")
         dump_file = RESTORE_TEMP / "vaultwarden.dump"
         data_dir = RESTORE_TEMP / "data"
@@ -1150,7 +1105,6 @@ def main_remote(backup_filename: str) -> int:
                 log_hint(f"Check key permissions: chmod 600 {SSH_KEY_PATH}")
             return 1
 
-        # Check remote dependencies
         log_subsection("Checking Remote Dependencies")
         deps_ok = True
         deps_ok &= remote_orchestrator.check_remote_command("pg_restore", "PostgreSQL client tools")
@@ -1166,14 +1120,12 @@ def main_remote(backup_filename: str) -> int:
 
         log_section("PHASE 4: TRANSFERRING BACKUP TO REMOTE SERVER", "═")
 
-        # Create remote temp directory
         logger.info(f"📁 Creating remote directory: {REMOTE_TEMP_DIR}")
         if not remote_orchestrator.create_remote_directory(REMOTE_TEMP_DIR):
             logger.error("❌ Failed to create remote directory")
             return 1
         logger.info("✅ Remote directory created\n")
 
-        # Create archive of extracted files for easier transfer
         logger.info("📦 Preparing files for transfer...")
         transfer_archive = RESTORE_TEMP.parent / "transfer.tar.gz"
         with tarfile.open(transfer_archive, "w:gz") as tar:
@@ -1181,7 +1133,6 @@ def main_remote(backup_filename: str) -> int:
             tar.add(data_dir, arcname="data")
         logger.info(f"✅ Transfer archive created: {transfer_archive.stat().st_size / (1024*1024):.2f} MB\n")
 
-        # Transfer to remote
         remote_transfer_path = f"{REMOTE_TEMP_DIR}/transfer.tar.gz"
         logger.info(f"📤 Transferring to remote server...")
         logger.info(f"   This may take a while depending on file size and connection speed...")
@@ -1192,7 +1143,6 @@ def main_remote(backup_filename: str) -> int:
             return 1
         logger.info("✅ Transfer complete\n")
 
-        # Extract on remote
         logger.info("📦 Extracting files on remote server...")
         extract_cmd = f"cd {REMOTE_TEMP_DIR} && tar -xzf transfer.tar.gz"
         result = run_ssh_command(extract_cmd, timeout=300)
@@ -1201,7 +1151,6 @@ def main_remote(backup_filename: str) -> int:
             return 1
         logger.info("✅ Remote extraction complete\n")
 
-        # Cleanup local transfer archive
         transfer_archive.unlink()
 
         log_section("PHASE 5: STOPPING REMOTE SERVICES", "═")
@@ -1218,7 +1167,6 @@ def main_remote(backup_filename: str) -> int:
 
         log_section("PHASE 6: RESTORING REMOTE POSTGRESQL DATABASE", "═")
 
-        # Check if PostgreSQL is accessible
         if not remote_orchestrator.wait_for_postgres_remote():
             logger.error("❌ Remote PostgreSQL is not accessible")
             log_hint(f"Check PostgreSQL on remote: ssh {SSH_USER}@{SSH_HOST} 'sudo systemctl status postgresql'")
@@ -1247,7 +1195,6 @@ def main_remote(backup_filename: str) -> int:
                 log_hint(f"Check service logs: ssh {SSH_USER}@{SSH_HOST} 'sudo journalctl -u {REMOTE_SYSTEMD_SERVICE} -n 100'")
                 return 1
             
-            # Wait a moment for service to stabilize
             logger.info("⏳ Waiting for service to stabilize...")
             time.sleep(5)
             
@@ -1292,7 +1239,6 @@ def main_remote(backup_filename: str) -> int:
         log_hint("Check the full error trace above for details")
         return 1
     finally:
-        # Cleanup temporary files
         logger.info("\n🧹 Cleaning up temporary files...")
         cleanup_temp_files(decrypted_tar_file, RESTORE_TEMP)
         if remote_orchestrator:
@@ -1421,17 +1367,14 @@ Each step shows ✅, ❌, or ⚠️  with helpful hints 💡 when things go wron
     CONTAINER_POSTGRES = "vw-postgres"
     CONTAINER_MINIO = "vw-minio"
 
-    # Remote SSH Configuration (for --mode=remote)
     SSH_HOST = os.getenv("SSH_HOST")
     SSH_PORT = os.getenv("SSH_PORT", "22")
     SSH_USER = os.getenv("SSH_USER", "root")
     SSH_KEY_PATH = os.getenv("SSH_KEY_PATH")
-    SSH_PASSWORD = os.getenv("SSH_PASSWORD")  # Alternative to key
-    # Remote paths (for --mode=remote)
+    SSH_PASSWORD = os.getenv("SSH_PASSWORD")
     REMOTE_VAULTWARDEN_DATA_DIR = os.getenv("REMOTE_VAULTWARDEN_DATA_DIR", "/opt/vaultwarden/data")
     REMOTE_TEMP_DIR = os.getenv("REMOTE_TEMP_DIR", "/tmp/vaultwarden_restore")
-    REMOTE_SYSTEMD_SERVICE = os.getenv("REMOTE_SYSTEMD_SERVICE")  # e.g., "vaultwarden.service"
-    # Timeouts
+    REMOTE_SYSTEMD_SERVICE = os.getenv("REMOTE_SYSTEMD_SERVICE")
     PGRESTORE_TIMEOUT = int(os.getenv("PGRESTORE_TIMEOUT", "600"))
 
     sys.exit(main(args.backup_file, args.mode))

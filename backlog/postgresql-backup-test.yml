@@ -213,12 +213,10 @@ jobs:
 
           echo "Cluster ID: $CLUSTER_ID"
 
-          # Collect LB IPs now while kubectl still works — needed after cluster is gone
           LB_IPS=$(kubectl get svc -A \
             -o jsonpath='{.items[?(@.spec.type=="LoadBalancer")].status.loadBalancer.ingress[0].ip}' \
             2>/dev/null || echo "")
 
-          # --- Scale down all node pools then delete the cluster ---
           echo "=== Scaling down node pools ==="
           POOL_IDS=$(doctl kubernetes cluster node-pool list "$CLUSTER_NAME" \
             --format ID --no-header 2>/dev/null || echo "")
@@ -232,8 +230,6 @@ jobs:
           echo "=== Deleting DOKS cluster ==="
           doctl kubernetes cluster delete "$CLUSTER_NAME" --force --dangerous || true
 
-          # --- Delete DigitalOcean Block Storage Volumes ---
-          # The DOKS CSI driver tags every provisioned volume with k8s:<cluster-id>
           echo "=== Cleaning up DigitalOcean Block Storage Volumes ==="
           VOL_IDS=$(doctl compute volume list -o json \
             | jq -r --arg tag "k8s:$CLUSTER_ID" \
@@ -247,8 +243,6 @@ jobs:
             echo "No block storage volumes found for cluster $CLUSTER_ID."
           fi
 
-          # --- Delete DigitalOcean Load Balancers ---
-          # Primary: match by IPs collected before cluster was deleted
           echo "=== Cleaning up DigitalOcean Load Balancers ==="
           for lb_ip in $LB_IPS; do
             LB_ID=$(doctl compute load-balancer list -o json \
@@ -258,7 +252,6 @@ jobs:
               doctl compute load-balancer delete "$LB_ID" --force || true
             fi
           done
-          # Fallback: catch any LBs still tagged with the cluster ID
           TAGGED_LB_IDS=$(doctl compute load-balancer list -o json \
             | jq -r --arg tag "k8s:$CLUSTER_ID" \
               '.[] | select(.tags? and (.tags[] == $tag)) | .id' 2>/dev/null || echo "")
