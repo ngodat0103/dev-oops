@@ -19,18 +19,12 @@ import re
 import shlex
 import sys
 
-# Pipe secret-reading commands through the masker, so failures are masked too.
-# Allow rules such as Bash(sops *) may not match the rewritten command, so these
-# commands can prompt. Set to False to avoid that and accept the leak on failure.
 WRAP_RISKY = True
 
 MASK = "<<MASKED>>"
 ONLY_SECRETS = "[Output withheld: it contained only secret values. Do not try to get them another way.]"
 FLAGS = re.IGNORECASE | re.MULTILINE
 
-# ---------------------------------------------------------------- what to block
-
-# Commands that print a bare secret with no key name, so there is nothing to mask by.
 RAW = (
     r"(?:gh\s+auth\s+token"
     r"|gcloud\s+auth\s+(?:application-default\s+)?print-(?:access|identity)-token"
@@ -47,8 +41,6 @@ RAW = (
     r"|(?:base64|xxd|od|hexdump)\s[^|;&\n]*(?:\.env\b|\.pem\b|\.key\b|\.agekey\b|\bkeys\.txt|\bid_(?:rsa|ed25519|ecdsa)\b(?!\.pub))"
     r")"
 )
-# Only when the value reaches the output: piping into `docker login --password-stdin`,
-# using it in $(...), or redirecting it to a file is fine.
 _REST = r"(?:2>\s*/dev/null|2>&1|[^|;&\n)>])*"
 RAW_PRINTED = re.compile(
     r"(?<![\w-])" + RAW + _REST
@@ -62,14 +54,11 @@ GUARD = re.compile(r"\.claude/settings|" + re.escape(os.path.basename(__file__))
 GUARD_READ = re.compile(
     r"\s*(?:cat|head|tail|less|ls|jq|grep|rg|wc|stat|git\s+(?:diff|log|show|status|add))\b[^;&|<>`$\n]*\s*\Z")
 
-# ------------------------------------------------- where secrets are likely to be
-
 ENV_FILE = r"(?:^|[\s/'\"=<:])\.env(?!\.(?:example|sample|template))(?:\.[\w-]+)?(?![\w-])"
 KEY_FILE = r"\.agekey\b|\bkeys\.txt\b|\bid_(?:rsa|ed25519|ecdsa)\b(?!\.pub)|\.(?:pem|key)(?![\w-])"
 LOGIN_FILE = r"\.netrc\b|\.pgpass\b"
 READERS = r"\b(?:cat|bat|less|more|head|tail|nl|tac|grep|egrep|rg|sed|awk|cut|sort|uniq|diff|strings|column|paste)\b"
 
-# In these, every value is masked and only the keys stay readable.
 STRICT_PATH = re.compile(ENV_FILE + r"|\.decrypted~", FLAGS)
 STRICT_CMD = re.compile(
     READERS + r"[^;&\n]*(?:" + ENV_FILE + r"|\.decrypted~)"
@@ -92,8 +81,6 @@ RISKY = re.compile("|".join([
     r"\.aws/credentials|\.vault-token",
 ]), FLAGS)
 
-# ---------------------------------------------------------------------- masking
-
 SENSITIVE = (
     r"(?:pass(?:word|wd|phrase)|(?<![a-z])pass|(?<![a-z])pwd|secret|token|credentials?"
     r"|(?:api|access|private|secret|encryption|signing|master|account|auth|shared)[_.-]?key"
@@ -101,13 +88,11 @@ SENSITIVE = (
     r"(?:[_-]?(?:\d+|b64|base64|hash|value|prod|dev|staging|old|new))?"
 )
 KEY_NAME = re.compile(r"[\w.-]*?" + SENSITIVE + r"\Z", re.IGNORECASE)
-# Names of Kubernetes objects, not secret values.
 NOT_SECRET_KEY = re.compile(r"(?:existing|pull)[_-]?secrets?\Z", re.IGNORECASE)
 
 ASSIGN = re.compile(
     r"(?P<key>(?<![\w.-])[\w.-]{2,100})(?P<q>\\?[\"']?)(?P<sep>[ \t]*(?:=>|:=|=|:)[ \t]*)"
     r"(?P<val>\\\"(?:[^\"\\]|\\[^\"])*\\\"|\"(?:[^\"\\\n]|\\.)*\"|'[^'\n]*'|[^\s\"',;]+)")
-# One `key: value` or `KEY=value` per line, optionally with grep's file:line: prefix.
 STRICT_LINE = re.compile(
     r"^(?P<head>(?:[^\s=:]*[:-]\d+[:-]|[^\s=:]*\.env[\w.-]*:|\d+[:-])?[ \t+<>-]*(?:export[ \t]+)?"
     r"[\"']?[\w./-]+[\"']?[ \t]*(?:=|:(?=[ \t]))[ \t]*)(?P<val>\S.*?)(?P<tail>,?[ \t\r]*)$", re.MULTILINE)
@@ -132,7 +117,6 @@ INLINE = [
     (re.compile(r"(--?(?:password|passwd|token|secret|api-key)[= ]\s*)([^\s\"'-][^\s\"']*)", re.IGNORECASE), 2),
     (re.compile(r"(\"auth\"\s*:\s*\")([A-Za-z0-9+/=]{12,})", re.IGNORECASE), 2),
 ]
-# Values that refer to a secret, or are code, rather than being one.
 REFERENCE = re.compile(
     r"(?:\$|\{\{|<|%\(|ENC\[|var\.|local\.|data\.|module\.|process\.env|os\.)"
     r"|(?:true|false|null|none|nil|undefined|str|string|int|integer|number|bool|boolean|bytes|any"
@@ -158,10 +142,9 @@ def mask_assignments(text, found):
             return match[0]
         if not quote:
             if value in ("|", "|-", ">", ">-", "=", "==") or re.search(r"[()\[\]{}]", value):
-                return match[0]  # block scalar, comparison or code
-            if KEY_NAME.match(value):  # password=password, token=self.token
                 return match[0]
-            # `x = y` is usually code; take it for a secret only if it looks like one.
+            if KEY_NAME.match(value):
+                return match[0]
             if sep != sep.strip() and "=" in sep and re.fullmatch(r"[A-Za-z_.]+", value):
                 return match[0]
         found.add(value)
@@ -223,7 +206,7 @@ def mask_blocks(text, strict):
 def mask(text, modes=()):
     found = set()
     text = PEM.sub(MASK, text)
-    if "key" in modes:  # part of a key file, without its BEGIN line; certificates stay
+    if "key" in modes:
         parts = CERT.split(text)
         parts[::2] = [re.sub(r"^[ \t]*[A-Za-z0-9+/=]{20,}[ \t]*$", MASK, p, flags=re.MULTILINE)
                       for p in parts[::2]]
@@ -238,7 +221,6 @@ def mask(text, modes=()):
     if "strict" in modes:
         text = mask_strict(text, found)
     text = mask_assignments(text, found)
-    # The same value may appear again without its key, or come from the environment.
     for name, value in os.environ.items():
         if KEY_NAME.match(name) and not value.startswith("/"):
             found.add(value)
@@ -268,10 +250,7 @@ def modes_for(args):
     return modes
 
 
-# ------------------------------------------------------------------------ hooks
-
 PATH_KEYS = {"file_path", "notebook_path", "path", "glob"}
-# Not text: keep as is, so the result keeps the shape Claude Code expects.
 SKIP_KEYS = {"filePath", "file_path", "filenames", "type", "mode", "base64", "mimeType", "mediaType"}
 
 
@@ -343,7 +322,6 @@ def pre(data):
     if RAW_PRINTED.search(command):
         return deny("prints nothing but a secret value")
 
-    # Background output goes to a file, which is masked when it is read.
     if WRAP_RISKY and tool == "Bash" and not args.get("run_in_background") and RISKY.search(command):
         masker = " ".join(shlex.quote(p) for p in [
             sys.executable, os.path.abspath(__file__), "--filter", *modes_for(args)])
