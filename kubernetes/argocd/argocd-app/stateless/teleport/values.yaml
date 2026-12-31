@@ -19,9 +19,9 @@ teleport-cluster:
   clusterName: teleport.datrollout.dev
   kubeClusterName: homelab
   authentication:
-    localAuth: true
-    type: local
-    second_factor: otp
+    type: github
+    connectorName: github
+    localAuth: false
   persistence:
     enabled: false
   tls:

@@ -240,7 +240,7 @@ Set these with the `traefik.ingress.kubernetes.io/router.middlewares` annotation
 - Reference them as `traefik-<name>@kubernetescrd`, IP allowlist first.
 - `allow-cloudflare-ip-only` checks the connection IP, so forged `X-Forwarded-For` headers don't help. It also returns 403 to LAN clients that go straight to Traefik.
 - `allow-local-ip-only` lists individual LAN hosts. New machine getting a 401? Add its IP there.
-- Traefik never sees inside Teleport's traffic, so neither CrowdSec nor the WAF protects it. Teleport's own authentication does.
+- Traefik never sees inside Teleport's traffic, so neither CrowdSec nor the WAF protects it. Teleport's own sign-in does: GitHub SSO only, limited to the teams in `kubernetes/argocd/argocd-app/stateless/teleport/teams/`.
 - The Cloudflare IP ranges are repeated in the Traefik values and in three middlewares. If [Cloudflare's list](https://www.cloudflare.com/ips-v4) changes, update all of them.
 
 TLS certificates come from Let's Encrypt with the Cloudflare DNS-01 challenge. That needs a valid Cloudflare API token, so if renewals fail, check Traefik's logs for `Error renewing ACME certificate`.
@@ -259,7 +259,7 @@ crowdsecAppsecFailureBlock: true
 
 | Tool | Scope |
 |------|-------|
-| Teleport | Zero-trust access to SSH, Kubernetes and internal services |
+| Teleport | Zero-trust access to SSH, with GitHub SSO |
 | OpenVPN | Remote network access with OTP |
 | SOPS + Age | Kubernetes secrets, committed encrypted. Rules: `kubernetes/argocd/argocd-crd/.sops.yaml` |
 | Ansible Vault | Infrastructure credentials |

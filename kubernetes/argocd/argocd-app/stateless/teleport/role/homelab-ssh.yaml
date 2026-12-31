@@ -7,6 +7,6 @@ metadata:
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   allow:
-    logins: [datnvm, root, it2003]
+    logins: [akira, datnvm, root, it2003]
     node_labels:
       '*': ['*']
