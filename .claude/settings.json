@@ -1,17 +1,27 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/ask-before-secrets.py\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
+   "hooks": {
+    "PreToolUse": [{
+      "matcher": "Bash|Monitor|Write|Edit|NotebookEdit",
+      "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/secret_guard.py\"" }]
+    },
+    {
+  "matcher": "Bash|Monitor",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/ansible_guard.py\""
+    }
+  ]
+}
+  ],
+    "PostToolUse": [{
+      "matcher": "Bash|Read|Grep|WebFetch|mcp__.*",
+      "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/secret_guard.py\"" }]
+    }],
+    "PostToolUseFailure": [{
+      "matcher": "Bash|Read|Grep|WebFetch|mcp__.*",
+      "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/secret_guard.py\"" }]
+    }]
   }
 }

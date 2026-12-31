@@ -264,7 +264,7 @@ crowdsecAppsecFailureBlock: true
 | SOPS + Age | Kubernetes secrets, committed encrypted. Rules: `kubernetes/argocd/argocd-crd/.sops.yaml` |
 | Ansible Vault | Infrastructure credentials |
 
-A Claude Code hook ([`.claude/hooks/ask-before-secrets.py`](.claude/hooks/ask-before-secrets.py)) blocks AI tool calls that touch secrets, credentials or keys, or that run `terraform apply` or `destroy`. Claude has to hand those commands to a human instead.
+A Claude Code hook ([`.claude/hooks/secret_guard.py`](.claude/hooks/secret_guard.py)) blocks AI tool calls that touch secrets, credentials or keys, or that run `terraform apply` or `destroy`. Claude has to hand those commands to a human instead. A second hook ([`.claude/hooks/ansible_guard.py`](.claude/hooks/ansible_guard.py)) does the same for `ansible-playbook` and `ansible`, unless they run with both `--check` and `--diff`.
 
 ---
 
