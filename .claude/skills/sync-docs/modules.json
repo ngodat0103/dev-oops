@@ -1,0 +1,95 @@
+{
+  "infra": {
+    "paths": [
+      "tf/proxmox",
+      "tf/uptimerobot",
+      "tf/cloudflare/storage",
+      "tf/cloudflare/terraform-module"
+    ],
+    "docs": [
+      "tf/readme.md"
+    ],
+    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+  },
+  "dns": {
+    "paths": [
+      "tf/cloudflare/dns"
+    ],
+    "docs": [
+      "tf/readme.md",
+      "tf/cloudflare/dns/readme.md"
+    ],
+    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+  },
+  "ansible": {
+    "paths": [
+      "ansible/core",
+      "ansible/proxmox",
+      "ansible/teleport-agent",
+      "ansible/collections"
+    ],
+    "docs": [
+      "ansible/readme.md",
+      "ansible/collections/ansible_collections/ngodat0103/homelab/README.md",
+      "ansible/collections/ansible_collections/ngodat0103/homelab/roles/teleport_agent/README.md",
+      "ansible/core/ubuntu-server/apps/roles/postgresql-client/readme.md",
+      "ansible/core/ubuntu-server/observation-and-monitoring/grafana/readme.md"
+    ],
+    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+  },
+  "cluster": {
+    "paths": [
+      "ansible/kubernetes"
+    ],
+    "docs": [
+      "ansible/kubernetes/readme.md"
+    ],
+    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+  },
+  "platform": {
+    "paths": [
+      "kubernetes/argocd/argocd-crd",
+      "kubernetes/argocd/argocd-app/platform"
+    ],
+    "docs": [
+      "kubernetes/readme.md"
+    ],
+    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+  },
+  "apps": {
+    "paths": [
+      "kubernetes/argocd/app-of-app",
+      "kubernetes/argocd/argocd-app/stateful",
+      "kubernetes/argocd/argocd-app/stateless",
+      "kubernetes/argocd/custom-manifest"
+    ],
+    "docs": [
+      "kubernetes/readme.md"
+    ],
+    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+  },
+  "recovery": {
+    "paths": [
+      "disaster-recovery",
+      "backlog",
+      "maintainPage",
+      "custom-image"
+    ],
+    "docs": [
+      "disaster-recovery/postgresql/readme.md",
+      "disaster-recovery/vaultwarden/Backup/README.md"
+    ],
+    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+  },
+  "tooling": {
+    "paths": [
+      ".claude",
+      ".githooks",
+      "scripts"
+    ],
+    "docs": [
+      "CLAUDE.md"
+    ],
+    "synced": "bf1674ddfe7b4c35ba6e16be546cab4485349c14"
+  }
+}
