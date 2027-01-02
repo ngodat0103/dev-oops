@@ -14,13 +14,13 @@ spec:
       shared_buffers: "256MB"
       effective_cache_size: "640MB"
       # Trap: every sort or hash of every session can use this much, and hashes use it times
-      # hash_mem_multiplier, so raising it or max_connections can exceed the 1Gi limit.
+      # hash_mem_multiplier, so raising it or max_connections can exceed the memory limit.
       # Source: https://www.postgresql.org/docs/16/runtime-config-resource.html
       work_mem: "4MB"
       maintenance_work_mem: "64MB"
       hash_mem_multiplier: "2.0"
 
-      max_connections: "100"
+      max_connections: "200"
       superuser_reserved_connections: "3"
 
       max_worker_processes: "4"
@@ -59,7 +59,7 @@ spec:
       memory: 1Gi
       cpu: 200m
     limits:
-      memory: 1Gi
+      memory: 2Gi
       cpu: 4000m
 
   enableSuperuserAccess: true

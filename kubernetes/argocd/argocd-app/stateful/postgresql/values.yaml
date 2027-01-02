@@ -42,7 +42,7 @@ cnpgRoles:
     connectionLimit: 20
   gitlab:
     comment: "Role for Gitlab"
-    connectionLimit: 150
+    connectionLimit: 100
   nextcloud:
     comment: "Role for nextcloud"
     connectionLimit: 30
